@@ -2,6 +2,10 @@
 
 O que mudou em cada versão, da mais recente para a mais antiga.
 
+## Por publicar
+
+- O README mostra os ecrãs e as animações, gravados da própria aplicação com `npm run gravar`.
+
 ## 0.1.1
 
 - As animações podem ver-se todas na aplicação, a partir do ecrã inicial.
