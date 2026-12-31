@@ -1,3 +1,4 @@
+import { convolveFast } from './fast.ts'
 import { dartAt, toWire } from '../game/board.ts'
 import type { Dart } from '../game/dart.ts'
 import { refine, toPicture, type Calibration } from './calibrate.ts'
@@ -49,9 +50,8 @@ export function readModel(info: ModelInfo, file: ArrayBuffer): Model {
   return { ...info, weights }
 }
 
-function convolve(x: Block, l: Net['layers'][number], w: Float32Array, at: number, relu: boolean): Block {
+function convolve(x: Block, l: Net['layers'][number], w: Float32Array, at: number, relu: boolean, fast: boolean): Block {
   const n = Math.ceil(x.size / l.stride)
-  const out = new Float32Array(l.out * n * n)
   const s = x.size
   const pad = (l.size - 1) / 2
   // A border of zeros saves checking the edges at every step.
@@ -59,10 +59,12 @@ function convolve(x: Block, l: Net['layers'][number], w: Float32Array, at: numbe
   const input = pad ? new Float32Array(l.in * wide * wide) : x.data
   if (pad) for (let c = 0; c < l.in; c++) for (let r = 0; r < s; r++) input.set(x.data.subarray((c * s + r) * s, (c * s + r + 1) * s), (c * wide + r + 1) * wide + 1)
   const bias = at + l.out * l.in * l.size * l.size
+  const quick = fast && l.size === 3 && l.stride === 1 ? convolveFast(input, w.subarray(at, bias), l.in, l.out, n) : null
+  const out = quick ?? new Float32Array(l.out * n * n)
   for (let o = 0; o < l.out; o++) {
     const from = o * n * n
     const b = w[bias + o]!
-    for (let c = 0; c < l.in; c++) {
+    if (!quick) for (let c = 0; c < l.in; c++) {
       const k = at + (o * l.in + c) * l.size * l.size
       if (l.size === 1) {
         const v = w[k]!
@@ -101,11 +103,11 @@ function join(a: Block, b: Block): Block {
 
 const sizeOf = (net: Net) => net.layers.reduce((sum, l) => sum + l.out * (l.in * l.size * l.size + 1), 0)
 
-export function run(net: Net, weights: Float32Array, start: number, input: Float32Array, size: number): Block {
+export function run(net: Net, weights: Float32Array, start: number, input: Float32Array, size: number, fast = true): Block {
   let at = start
   const step = (x: Block, i: number, relu = true) => {
     const l = net.layers[i]!
-    const y = convolve(x, l, weights, at, relu)
+    const y = convolve(x, l, weights, at, relu, fast)
     at += l.out * (l.in * l.size * l.size + 1)
     return y
   }

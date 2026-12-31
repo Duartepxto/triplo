@@ -5,7 +5,7 @@ import { dartAt, toWire } from '../game/board.ts'
 import { label } from '../game/dart.ts'
 import { calibrate, toBoard } from './calibrate.ts'
 import { findDart } from './detect.ts'
-import { readModel, see, type ModelInfo } from './model.ts'
+import { readModel, run, see, type ModelInfo } from './model.ts'
 
 describe('from a point of the board to a score', () => {
   const at = (r: number, degrees: number) => label(dartAt(r * Math.sin((degrees * Math.PI) / 180), -r * Math.cos((degrees * Math.PI) / 180)))
@@ -69,5 +69,19 @@ describe('reading a simulated picture', () => {
 
   it('sees no board on a bare wall', () => {
     expect(calibrate({ width: 640, height: 480, data: new Uint8ClampedArray(640 * 480 * 4).fill(128) })).toBeNull()
+  })
+})
+
+describe('the fast way through the model', () => {
+  it('gives the same answer as the plain one, for both networks', () => {
+    const m = readModel(JSON.parse(readFileSync('public/modelo/modelo.json', 'utf8')) as ModelInfo, new Uint8Array(readFileSync('public/modelo/modelo.bin')).buffer)
+    for (const net of [m.where, m.exact]) {
+      const start = net === m.where ? 0 : m.where.layers.reduce((n, l) => n + l.out * (l.in * l.size ** 2 + 1), 0)
+      const size = net === m.where ? m.size / 2 : m.crop
+      const input = Float32Array.from({ length: 6 * size * size }, (_, i) => Math.sin(i * 0.37) * 0.5)
+      const [quick, plain] = [run(net, m.weights, start, input, size), run(net, m.weights, start, input, size, false)]
+      expect(quick.data.length).toBe(plain.data.length)
+      expect(quick.data.reduce((worst, v, i) => Math.max(worst, Math.abs(v - plain.data[i]!)), 0)).toBeLessThan(1e-3)
+    }
   })
 })
