@@ -70,6 +70,9 @@ function playX01(player: Player, visit: Visit, thrown: Dart[], doubleOut: boolea
   }
 }
 
+/** Everyone closed the number, so it gives no more points. Never when playing alone. */
+export const isDead = (players: Player[], n: number): boolean => players.length > 1 && players.every((p) => p.marks[n] === 3)
+
 function playCricket(players: Player[], player: Player, visit: Visit, thrown: Dart[]) {
   const others = players.filter((p) => p !== player)
   for (const d of thrown.slice(0, 3)) {
@@ -78,7 +81,8 @@ function playCricket(players: Player[], player: Player, visit: Visit, thrown: Da
     if (had !== undefined) {
       const closing = Math.min(3 - had, d.mult)
       const extra = d.mult - closing
-      const open = others.some((p) => (p.marks[d.n] ?? 0) < 3)
+      // Playing alone there is nobody to shut it, so it always scores.
+      const open = others.length === 0 || others.some((p) => (p.marks[d.n] ?? 0) < 3)
       player.marks[d.n] = had + closing
       visit.marks += closing + (open ? extra : 0)
       if (open) {

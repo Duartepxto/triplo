@@ -1,4 +1,4 @@
-import { TARGETS, type Table } from '../game/match'
+import { isDead, TARGETS, type Table } from '../game/match'
 
 /** One stroke, a cross, then a circle round it, as chalked on a board. */
 function Mark({ count }: { count: number }) {
@@ -27,7 +27,7 @@ export function CricketTable({ t, onPlayer }: { t: Table; onPlayer: (i: number) 
         </thead>
         <tbody>
           {TARGETS.map((n) => (
-            <tr key={n} data-dead={t.players.every((p) => p.marks[n] === 3) || undefined}>
+            <tr key={n} data-dead={isDead(t.players, n) || undefined}>
               <th scope="row">{n === 25 ? 'Bull' : n}</th>
               {t.players.map((p, i) => (
                 <td key={p.name} data-current={i === t.current.player || undefined}><Mark count={p.marks[n] ?? 0} /></td>

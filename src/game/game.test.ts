@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { checkout } from './checkout'
 import { label, MISS, value, type Dart, type Multiplier } from './dart'
 import { momentOf } from './moments'
-import { correct, isMaximum, newMatch, nextPlayer, stats, table, throwDart, undo, type Match, type Mode, takeDarts } from './match'
+import { correct, isDead, isMaximum, newMatch, nextPlayer, stats, table, throwDart, undo, type Match, type Mode, takeDarts } from './match'
 
 const d = (s: string): Dart => {
   if (s === '-') return MISS
@@ -71,6 +71,18 @@ describe('cricket', () => {
   })
   it('stops scoring when everyone has closed', () => {
     expect(table(play(start('cricket'), 'T20 - -', 'T20 - -', 'T20 - -')).players[0]?.score).toBe(0)
+  })
+  it('keeps scoring a closed number when playing alone', () => {
+    const t = table(play(start('cricket', ['A']), '20 20 20', 'T20 20 -'))
+    expect([t.players[0]?.marks[20], t.players[0]?.score, isDead(t.players, 20)]).toEqual([3, 80, false])
+  })
+  it('gives nothing for what is left of a triple when the others had already closed', () => {
+    const t = table(play(start('cricket'), 'T20 - -', '20 T20 -'))
+    expect([t.players[1]?.marks[20], t.players[1]?.score, isDead(t.players, 20)]).toEqual([3, 0, true])
+  })
+  it('scores after closing for as long as one of the others has it open', () => {
+    const t = table(play(start('cricket', ['A', 'B', 'C']), 'T20 - -', 'T20 - -', '20 - -', 'T20 - -'))
+    expect(t.players.map((p) => p.score)).toEqual([60, 0, 0])
   })
   it('is won with everything closed and no fewer points', () => {
     const rest = ['T20 T19 T18', '- - -', 'T17 T16 T15', '- - -', 'Bull 25'] as const

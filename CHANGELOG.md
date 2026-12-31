@@ -4,6 +4,7 @@ O que mudou em cada versão, da mais recente para a mais antiga.
 
 ## Por lançar
 
+- Corrigido: no cricket a jogar sozinho, um número fechado não dava pontos.
 - A câmara mostra quando está a ler, marca cada dardo no vídeo e diz se falta luz, distância ou ângulo.
 - Leitura de cada dardo mais de três vezes mais rápida.
 - Ensaio sem dardos: o telemóvel filma um alvo simulado no ecrã do portátil.
