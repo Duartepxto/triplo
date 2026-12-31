@@ -1,0 +1,8 @@
+node_modules/
+dist/
+*.log
+.env*
+sim/out/
+treino/dados/
+.cert/
+fotografias/
