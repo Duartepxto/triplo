@@ -25,7 +25,7 @@ export type Trouble = (typeof TROUBLES)[number]
 type Point = [number, number]
 
 /** A soft-edged limb between two points, wider at the start. */
-function limb(data: Uint8ClampedArray, w: number, h: number, from: Point, to: Point, a: number, b: number, colour: [number, number, number], solid = 1) {
+export function limb(data: Uint8ClampedArray, w: number, h: number, from: Point, to: Point, a: number, b: number, colour: [number, number, number], solid = 1) {
   const dx = to[0] - from[0]
   const dy = to[1] - from[1]
   const n = dx * dx + dy * dy || 1

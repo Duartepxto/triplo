@@ -15,6 +15,7 @@ export async function fakeCamera(): Promise<MediaStream> {
       data.frame.close()
       ready()
     }
+    worker.postMessage({ kind: 'camera' })
   })
   return stream
 }

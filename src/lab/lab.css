@@ -70,3 +70,20 @@
 .garage-score { font-variant-numeric: tabular-nums; }
 .garage-score .quiet { display: block; font-size: 15px; }
 .garage-slots .slot { min-height: 56px; border-radius: 16px; background: var(--surface); font-weight: 600; }
+
+/* Every camera screen, side by side. */
+.poses { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr)); gap: 40px 28px; }
+.pose { display: flex; flex-direction: column; gap: 10px; }
+.pose h2 { margin: 0; }
+.pose .note { margin: 0; }
+.pose .viewfinder { margin: 0; }
+.pose .secondary { margin-top: auto; }
+
+/* The pretend board to be filmed. Nothing bright around it. */
+.screen { min-height: 100dvh; display: flex; align-items: center; justify-content: center; gap: 40px; padding: 0 32px 0 0; }
+.screen canvas { display: block; height: 100dvh; max-width: 74vw; object-fit: contain; }
+.screen aside { width: 280px; display: grid; gap: 16px; }
+.screen ol { display: grid; gap: 8px; font-size: 56px; line-height: 1.1; font-weight: 700; letter-spacing: -.03em; font-variant-numeric: tabular-nums; }
+.pose-pass i { display: none; }
+.pose .camera-state { margin-top: auto; }
+.pose .viewfinder .camera-state { margin: 0; }

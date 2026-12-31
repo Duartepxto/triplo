@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { useCamera, type Proof } from '../camera/useCamera'
 import { label, spoken, type Dart } from '../game/dart'
-import { pretend, Viewfinder } from '../ui/CameraSheet'
+import { CameraNote, pretend, Viewfinder } from '../ui/CameraSheet'
 import { useAwake } from '../ui/hooks'
 import { Back } from '../ui/icons'
 import { Keypad } from '../ui/Keypad'
@@ -22,7 +22,7 @@ const send = async (name: string, body: Blob | string) => {
 export default function Garage() {
   useAwake()
   const camera = useCamera(true)
-  const { listen, state, error, stream } = camera
+  const { listen, state, stream } = camera
   const [round, setRound] = useState<Round>({ before: null, darts: [], cleared: false })
   const [done, setDone] = useState<Tour[]>([])
   const [open, setOpen] = useState<number | null>(null)
@@ -96,13 +96,14 @@ export default function Garage() {
       </header>
 
       <Viewfinder camera={camera} />
-      {error && <p className="note camera-error" role="alert">{error}</p>}
+      <CameraNote camera={camera} />
 
       {state === 'off' ? (
         <>
-          <p className="note">Começa com o alvo sem dardos. Atira três, confirma aqui a ronda e só depois tira os dardos. Fica guardada uma fotografia do alvo por dardo no computador, sem o que está à volta. Não é gravado vídeo.</p>
+          <p className="note">Atira três, confirma aqui a ronda e só depois tira os dardos. Fica guardada uma fotografia do alvo por dardo no computador, sem o que está à volta. Não é gravado vídeo.</p>
           <div className="camera-buttons">
             <button className="primary" onClick={() => { setSimulated(false); camera.start() }}>Ligar câmara</button>
+            <button className="secondary" onClick={() => { setSimulated(true); camera.start() }}>Filmar o ensaio noutro ecrã</button>
             {pretend && <button className="secondary" onClick={() => { setSimulated(true); camera.start(pretend ?? undefined) }}>Usar vídeo simulado</button>}
           </div>
         </>

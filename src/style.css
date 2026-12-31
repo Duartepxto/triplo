@@ -209,14 +209,30 @@ h1, h2 { font-weight: 600; letter-spacing: -0.02em; }
 .camera-state { display: flex; align-items: center; justify-content: center; gap: 10px; }
 .camera-state i { width: 9px; height: 9px; border-radius: 50%; background: var(--quiet); }
 .camera-state[data-state='ready'] i { background: var(--mark); }
-.camera-state[data-state='blocked'] i { background: var(--alert); }
+.camera-state[data-state='reading'] i { background: var(--ink); animation: breathe .5s ease-in-out infinite; }
+.camera-state:is([data-state='blocked'], [data-state='failed']) i { background: var(--alert); }
 .camera-state:is([data-state='starting'], [data-state='searching']) i { animation: breathe 1.4s ease-in-out infinite; }
 .viewfinder { position: relative; width: fit-content; margin: 0 auto; border-radius: 20px; overflow: hidden; margin-bottom: 16px; background: #000; }
-.viewfinder video { display: block; max-width: 100%; max-height: 52dvh; }
+.viewfinder :is(video, img) { display: block; max-width: 100%; max-height: 46dvh; transition: filter .3s; }
+.viewfinder-wait { width: 100%; aspect-ratio: 4 / 3; background: var(--fill); animation: breathe 1.4s ease-in-out infinite; }
+.viewfinder[data-state='starting']:has(.viewfinder-wait) { width: 100%; }
+.viewfinder[data-state='blocked'] :is(video, img) { filter: brightness(.55); }
 .viewfinder svg { position: absolute; inset: 0; width: 100%; height: 100%; }
-.viewfinder polygon { fill: none; stroke: var(--mark); stroke-width: 3; }
+.viewfinder polygon { fill: none; stroke: var(--mark); stroke-width: 3; transition: stroke .3s; animation: found .7s var(--out); }
+.viewfinder[data-state='reading'] polygon { stroke: var(--ink); }
+.viewfinder[data-state='blocked'] polygon { stroke: var(--alert); }
+/* Where to put the board while it is not found. */
+.viewfinder-aim { position: absolute; inset: 0; margin: auto; height: 72%; aspect-ratio: 1; border-radius: 50%; border: 2px dashed rgb(255 255 255 / .8); box-shadow: 0 0 0 999px rgb(0 0 0 / .35); animation: breathe 1.8s ease-in-out infinite; }
+.viewfinder-dart { position: absolute; width: 14px; height: 14px; margin: -7px; border-radius: 50%; background: var(--ink); border: 3px solid #000; animation: land .35s var(--out); }
+.viewfinder-dart b { position: absolute; left: 14px; top: 50%; translate: 0 calc(-50% + (var(--row) - 1) * 26px); padding: 1px 8px; border-radius: 10px; background: #000; font-size: 15px; font-weight: 700; white-space: nowrap; }
+.viewfinder-dart[data-left] b { left: auto; right: 14px; }
+.viewfinder-dart[data-doubt] { background: var(--alert); }
+.viewfinder-dart[data-doubt] b { color: var(--alert); }
 .viewfinder .camera-state { position: absolute; left: 12px; bottom: 12px; padding: 8px 14px; border-radius: 20px; background: rgb(0 0 0 / .7); font-size: 15px; font-weight: 600; }
 .camera-error { color: var(--alert); }
+.camera-note { min-height: 2.7em; margin-bottom: 12px; color: var(--ink); }
+.camera-note[data-advice] { color: #f2c14e; }
+.camera-private { margin-top: 12px; font-size: 15px; text-align: center; }
 .camera-buttons { display: grid; gap: 8px; }
 .sheet .confirm { margin-bottom: 12px; }
 
@@ -276,6 +292,7 @@ h1, h2 { font-weight: 600; letter-spacing: -0.02em; }
 @keyframes land { from { opacity: 0; scale: .7; } }
 @keyframes light { from { opacity: 0; } }
 @keyframes pulse { 40% { scale: 1.08; } }
+@keyframes found { from { stroke-width: 14; opacity: 0; } }
 @keyframes breathe { 50% { opacity: .35; } }
 @keyframes draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
 @keyframes rise { from { translate: 0 40px; opacity: 0; } }

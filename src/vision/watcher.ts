@@ -10,12 +10,13 @@ import type { Picture } from './picture.ts'
  * straightened board, in memory.
  */
 
-export type Watching = 'searching' | 'ready' | 'blocked'
+export type Watching = 'searching' | 'ready' | 'reading' | 'blocked'
 export type Happening =
   | { kind: 'state'; state: Watching }
   /** Where the edge of the doubles is in the picture, to draw it over the video. */
   | { kind: 'board'; outline: [number, number][] }
-  | { kind: 'dart'; dart: Dart; x: number; y: number; doubt: boolean }
+  /** `pixel` is where the point is in the picture. */
+  | { kind: 'dart'; dart: Dart; x: number; y: number; doubt: boolean; pixel: [number, number] }
   | { kind: 'cleared' }
 
 /** The picture must be still for this long, in milliseconds, before it is read. */
@@ -272,7 +273,8 @@ function stays(then: Flat, last: Flat, now: Flat, size: number): boolean {
   return fresh > 0 && same > 0.8 * fresh
 }
 
-export function makeWatcher(model: Model) {
+/** `onRead` is called right before the slow part, so the screen can say so at once. */
+export function makeWatcher(model: Model, onRead: () => void = () => {}) {
   let state: Watching = 'searching'
   let c: Calibration | null = null
   let where: Float32Array | null = null
@@ -360,6 +362,7 @@ export function makeWatcher(model: Model) {
     if (time - stillSince < STILL || stack.count < stack.enough(view.white)) return []
 
     // Something is different and everything is still. From here on comes the slow part.
+    onRead()
     const clear = stack.picture(p)
     stack.clear()
     glanceDone = view
@@ -424,11 +427,11 @@ export function makeWatcher(model: Model) {
       settle(now)
       // Not a dart, but it stays: something fell, or the light changed. It is part of the board now.
       if (seen.sure < ENOUGH) return become('ready')
-      return [...become('ready'), { kind: 'dart' as const, dart: dartAt(seen.x, seen.y), x: seen.x, y: seen.y, doubt: margin < 1 || seen.sure < SURE }]
+      return [...become('ready'), { kind: 'dart' as const, dart: dartAt(seen.x, seen.y), x: seen.x, y: seen.y, doubt: margin < 1 || seen.sure < SURE, pixel: toPicture(k, seen.x, seen.y) }]
     }
     if (seen.sure >= SURE) return [...out, ...done()]
     // A hand can look a little like a dart, but it does not stay still for long.
     waiting = { until: seen.sure >= MAYBE ? 1200 : 2500, now, dart: seen.sure >= ENOUGH, done }
-    return out
+    return seen.sure >= ENOUGH ? [...out, ...become('reading')] : out
   }
 }

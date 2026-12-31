@@ -79,7 +79,7 @@ export function savePictures(folder = 'fotografias'): Plugin {
       })
       if (server.config.mode === 'telemovel') server.httpServer?.once('listening', () => {
         const port = server.config.server.port
-        server.config.logger.info(`\n  No telemóvel, na mesma rede Wi-Fi, abre um destes:\n${addresses().map((ip) => `    https://${ip}:${port}/#garagem   para testar\n    https://${ip}:${port}/           para jogar`).join('\n')}\n`)
+        server.config.logger.info(`\n  No telemóvel, na mesma rede Wi-Fi, abre um destes:\n${addresses().map((ip) => `    https://${ip}:${port}/#garagem   para testar\n    https://${ip}:${port}/           para jogar`).join('\n')}\n\n  Sem dardos: abre https://localhost:${port}/#ecra neste computador e filma-o com o telemóvel.\n`)
       })
     },
   }

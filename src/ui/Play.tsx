@@ -145,7 +145,9 @@ export function Play({ match, onChange, camera = null }: { match: Match; onChang
                     <button className="text-button wide" onClick={() => setPinned(false)}>Esconder teclado</button>
                   </>
                 ) : filming ? (
-                  <button className="secondary wide camera-state" data-state={camera.state} onClick={() => setOpen({ kind: 'camera' })}><i />{CAMERA_SAYS[camera.state]}</button>
+                  <button className="secondary wide camera-state" data-state={camera.state} onClick={() => setOpen({ kind: 'camera' })}><i />{camera.state === 'ready' ? `À espera do ${current.darts.length + 1}.º dardo` : CAMERA_SAYS[camera.state]}</button>
+                ) : camera?.error ? (
+                  <button className="secondary wide camera-state" data-state="failed" onClick={() => setOpen({ kind: 'camera' })}><i />A câmara parou. Ver porquê</button>
                 ) : (
                   <div className="pair">
                     <button className="secondary" onClick={() => setPinned(true)}>Meter à mão</button>
