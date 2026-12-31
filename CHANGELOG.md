@@ -2,6 +2,10 @@
 
 O que mudou em cada versão, da mais recente para a mais antiga.
 
+## Por publicar
+
+- Na imagem da câmara, cada dardo é marcado só com um anel, para se ver a ponta.
+
 ## 0.1.2
 
 - Corrigido: a câmara não encontrava alvos com um painel vermelho à volta, nem alvos em que o verde aparece azulado.

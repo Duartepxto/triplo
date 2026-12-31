@@ -231,10 +231,11 @@ select option { background: #1c1c1e; color: #fff; }
 .viewfinder[data-state='blocked'] polygon { stroke: var(--alert); }
 /* Where to put the board while it is not found. */
 .viewfinder-aim { position: absolute; inset: 0; margin: auto; height: 72%; aspect-ratio: 1; border-radius: 50%; border: 2px dashed rgb(255 255 255 / .8); box-shadow: 0 0 0 999px rgb(0 0 0 / .35); animation: breathe 1.8s ease-in-out infinite; }
-.viewfinder-dart { position: absolute; width: 14px; height: 14px; margin: -7px; border-radius: 50%; background: var(--ink); border: 3px solid #000; animation: land .35s var(--out); }
-.viewfinder-dart b { position: absolute; left: 14px; top: 50%; translate: 0 calc(-50% + (var(--row) - 1) * 26px); padding: 1px 8px; border-radius: 10px; background: #000; font-size: 15px; font-weight: 700; white-space: nowrap; }
-.viewfinder-dart[data-left] b { left: auto; right: 14px; }
-.viewfinder-dart[data-doubt] { background: var(--alert); }
+/* Only a ring, so the point of the dart shows through it. */
+.viewfinder-dart { position: absolute; width: 20px; height: 20px; margin: -10px; border-radius: 50%; border: 2px solid var(--ink); box-shadow: 0 0 0 1.5px #000, inset 0 0 0 1px rgb(0 0 0 / .6); animation: land .35s var(--out); }
+.viewfinder-dart b { position: absolute; left: 22px; top: 50%; translate: 0 calc(-50% + (var(--row) - 1) * 26px); padding: 1px 8px; border-radius: 10px; background: #000; font-size: 15px; font-weight: 700; white-space: nowrap; }
+.viewfinder-dart[data-left] b { left: auto; right: 22px; }
+.viewfinder-dart[data-doubt] { border-color: var(--alert); }
 .viewfinder-dart[data-doubt] b { color: var(--alert); }
 .viewfinder .camera-state { position: absolute; left: 12px; bottom: 12px; padding: 8px 14px; border-radius: 20px; background: rgb(0 0 0 / .7); font-size: 15px; font-weight: 600; }
 .camera-error { color: var(--alert); }
