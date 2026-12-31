@@ -4,6 +4,7 @@ O que mudou em cada versão, da mais recente para a mais antiga.
 
 ## Por publicar
 
+- Corrigido: a câmara não encontrava alvos com um painel vermelho à volta, nem alvos em que o verde aparece azulado.
 - O README mostra os ecrãs e as animações, gravados da própria aplicação com `npm run gravar`.
 
 ## 0.1.1

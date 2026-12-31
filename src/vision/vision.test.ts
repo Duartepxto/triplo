@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest'
 import { makeGarage, project, shake, takePicture } from '../../sim/scene.ts'
 import { dartAt, toWire } from '../game/board.ts'
 import { label } from '../game/dart.ts'
-import { calibrate, toBoard } from './calibrate.ts'
+import { calibrate, toBoard, toPicture } from './calibrate.ts'
 import { findDart } from './detect.ts'
 import { readModel, run, see, type ModelInfo } from './model.ts'
 
@@ -41,6 +41,22 @@ describe('reading a simulated picture', () => {
       const [u, v] = project(g, [x, y, 0])
       const [bx, by] = toBoard(c!, u - sx - 0.5, v - sy - 0.5)
       expect(Math.hypot(bx - x, by - y)).toBeLessThan(0.5)
+    }
+  }, 60_000)
+
+  it('is not fooled by a red surround, nor by green that looks teal', () => {
+    const data = new Uint8ClampedArray(empty.data)
+    for (let i = 0; i < data.length; i += 4) {
+      const p = i / 4
+      const [x, y] = toBoard(c!, p % empty.width, Math.floor(p / empty.width))
+      if (Math.hypot(x, y) > 228) data.set([190, 20, 60], i)
+      else if (data[i + 1]! > 30 && data[i + 1]! > data[i]! * 1.35) data[i + 2] = data[i + 1]! * 0.92
+    }
+    const found = calibrate({ ...empty, data })
+    expect(found).not.toBeNull()
+    for (const [u, v] of [[0, -170], [170, 0], [0, 170], [-170, 0]].map(([x, y]) => toPicture(c!, x!, y!))) {
+      const [x, y] = toBoard(found!, u, v)
+      expect(Math.abs(Math.hypot(x, y) - 170)).toBeLessThan(0.7)
     }
   }, 60_000)
 

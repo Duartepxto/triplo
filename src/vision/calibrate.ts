@@ -77,7 +77,8 @@ function paint(data: Uint8ClampedArray, o: number): number {
   const g = data[o + 1]!
   const b = data[o + 2]!
   if (r > 45 && r > g * 1.9 && r > b * 1.7) return 1
-  if (g > 30 && g > r * 1.35 && g > b * 1.15) return -1
+  // Many cameras turn the green into teal.
+  if (g > 30 && g > r * 1.35 && g > b * 1.04) return -1
   return 0
 }
 
@@ -96,8 +97,11 @@ function conic(points: [number, number][]): number[] | null {
   return s && 4 * s[1]! - s[0]! ** 2 > 0 ? s : null
 }
 
-/** First idea of where the board is, from the ring of doubles and the bull. */
-function locate(p: Picture): Matrix | null {
+/**
+ * First ideas of where the board is, from the ring of doubles and the bull. More than one, because the
+ * outermost paint can also belong to a coloured surround.
+ */
+function* locate(p: Picture): Generator<Matrix> {
   const { width, height, data } = p
   const xs: number[] = []
   const ys: number[] = []
@@ -107,28 +111,53 @@ function locate(p: Picture): Matrix | null {
       ys.push(y)
     }
   }
-  if (xs.length < 300) return null
-  const middle = (list: number[]) => [...list].sort((a, b) => a - b)[list.length >> 1]!
-  const cx = middle(xs)
-  const cy = middle(ys)
-  const size = width / 2
+  if (xs.length < 300) return
+  // A surround of one colour pulls the middle its way, but the other colour is only on the board.
+  const tried: [number, number][] = []
+  for (const colour of [0, -1, 1]) {
+    const mine = colour === 0 ? xs.map((_, i) => i) : xs.flatMap((x, i) => (paint(data, (ys[i]! * width + x) * 4) === colour ? [i] : []))
+    if (mine.length < 60) continue
+    const middle = (list: number[]) => mine.map((i) => list[i]!).sort((a, b) => a - b)[mine.length >> 1]!
+    const cx = middle(xs)
+    const cy = middle(ys)
+    if (tried.some(([x, y]) => Math.hypot(x - cx, y - cy) < width * 0.01)) continue
+    tried.push([cx, cy])
+    const ends = lookOut(p, cx, cy)
+    for (const nth of [-1, 1, 2, 0, 3]) {
+      const flat = fit(p, ends.map((stops) => stops.at(nth)).filter((e) => e !== undefined), xs, ys, cx, cy)
+      if (flat) yield flat
+    }
+  }
+}
 
-  // Looking outwards from the middle, the last paint is the outer edge of the doubles.
-  const edge: [number, number][] = []
+/** Looking outwards from a point, every place where paint ends. On a plain wall the last is the doubles. */
+function lookOut({ width, height, data }: Picture, cx: number, cy: number): [number, number][][] {
+  const size = width / 2
+  const ends: [number, number][][] = []
   for (let i = 0; i < 240; i++) {
     const dx = Math.cos((i * Math.PI) / 120)
     const dy = Math.sin((i * Math.PI) / 120)
-    let last = 0
+    const stops: [number, number][] = []
     let run = 0
     for (let r = 10; ; r++) {
       const x = Math.round(cx + dx * r)
       const y = Math.round(cy + dy * r)
-      if (x < 0 || y < 0 || x >= width || y >= height) break
-      run = paint(data, (y * width + x) * 4) ? run + 1 : 0
-      if (run >= 3) last = r
+      const inside = x >= 0 && y >= 0 && x < width && y < height
+      if (inside && paint(data, (y * width + x) * 4)) run++
+      else {
+        if (run >= 3) stops.push([(dx * (r - 1)) / size, (dy * (r - 1)) / size])
+        run = 0
+      }
+      if (!inside) break
     }
-    if (last) edge.push([(dx * last) / size, (dy * last) / size])
+    if (stops.length) ends.push(stops)
   }
+  return ends
+}
+
+/** The board whose doubles end at most of these places. */
+function fit({ width, height, data }: Picture, edge: [number, number][], xs: number[], ys: number[], cx: number, cy: number): Matrix | null {
+  const size = width / 2
   if (edge.length < 60) return null
 
   // Something red on the wall must not count, so the curve that pleases most points wins.
@@ -353,7 +382,9 @@ const nudges = (l: Lens): Lens[] => Array.from({ length: 9 }, (_, i) => nudge(l,
 
 /** Finds the board in a picture and works out how to turn any pixel into millimetres. */
 export function calibrate(p: Picture): Calibration | null {
-  const start = locate(p)
-  const c = start && refine(p, start)
-  return c && c.error < 1.2 && c.found > 0.45 ? c : null
+  for (const start of locate(p)) {
+    const c = refine(p, start)
+    if (c && c.error < 1.2 && c.found > 0.45) return c
+  }
+  return null
 }
