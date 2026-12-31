@@ -1,5 +1,5 @@
 import type { Dart } from './dart'
-import { isMaximum, table, type Config, type Match, type Table } from './match'
+import { isMaximum, table, type Config, type Match, type Table, type Visit } from './match'
 
 export type MomentKind =
   | 'nine' | 'fish' | 'finish' | 'win'
@@ -13,6 +13,29 @@ export interface Moment {
 }
 
 const same = (darts: Dart[]) => darts.every((d) => d.n === darts[0]?.n && d.mult === darts[0]?.mult)
+
+/** Three darts that mean something together, whatever they are worth. */
+function pattern(v: Visit, cricket: boolean): Moment | null {
+  const { darts } = v
+  const [first] = darts
+  if (!first) return null
+  const face = darts.reduce((sum, d) => sum + d.n * d.mult, 0)
+  if (isMaximum(v)) return { kind: 'maximum', big: 180, title: 'Máximo' }
+  if (darts.every((d) => d.n === 25)) return { kind: 'hattrick', big: face, title: 'Hat-trick, três no centro' }
+  if (darts.every((d) => d.n === first.n) && new Set(darts.map((d) => d.mult)).size === 3) {
+    return { kind: 'shanghai', big: face, title: `Shanghai no ${first.n}` }
+  }
+  if (cricket) {
+    return v.marks === 9 && darts.every((d) => d.mult === 3) && new Set(darts.map((d) => d.n)).size === 3
+      ? { kind: 'horse', big: 9, title: 'White Horse, nove marcas' }
+      : null
+  }
+  if (first.mult > 1 && same(darts)) return { kind: 'bed', big: face, title: 'Três no mesmo sítio' }
+  if (darts.map((d) => (d.mult === 1 ? d.n : 0)).sort((a, b) => a - b).join() === '1,5,20') {
+    return { kind: 'breakfast', big: 26, title: 'Pequeno-almoço' }
+  }
+  return null
+}
 
 /** The throw worth celebrating in the visit that has just ended, rarest first. */
 export function momentOf(t: Table, { mode, doubleOut }: Config): Moment | null {
@@ -33,28 +56,13 @@ export function momentOf(t: Table, { mode, doubleOut }: Config): Moment | null {
     return { kind: 'win', big: t.players[v.player]?.score ?? 0, title: 'Ganhou' }
   }
 
-  const [first] = darts
-  if (!first || darts.length < 3 || darts.some((d) => d.n === 0)) return null
-  const face = darts.reduce((sum, d) => sum + d.n * d.mult, 0)
-
-  if (isMaximum(v)) return { kind: 'maximum', big: 180, title: 'Máximo' }
-  if (darts.every((d) => d.n === 25)) return { kind: 'hattrick', big: face, title: 'Hat-trick, três no centro' }
-  if (darts.every((d) => d.n === first.n) && new Set(darts.map((d) => d.mult)).size === 3) {
-    return { kind: 'shanghai', big: face, title: `Shanghai no ${first.n}` }
-  }
-  if (cricket) {
-    return v.marks === 9 && darts.every((d) => d.mult === 3) && new Set(darts.map((d) => d.n)).size === 3
-      ? { kind: 'horse', big: 9, title: 'White Horse, nove marcas' }
-      : null
-  }
-  if (first.mult > 1 && same(darts)) return { kind: 'bed', big: face, title: 'Três no mesmo sítio' }
+  // With a dart off the board only the points count.
+  const special = darts.length === 3 && darts.every((d) => d.n > 0) ? pattern(v, cricket) : null
+  if (special || cricket) return special
   if (points >= 160) return { kind: 'ton60', big: points, title: 'Quase o máximo' }
   if (points >= 140) return { kind: 'ton40', big: points, title: 'Que ronda' }
   if (points > 100) return { kind: 'ton20', big: points, title: 'Grande ronda' }
   if (points === 100) return { kind: 'ton', big: points, title: 'Cem certinhos' }
-  if (darts.map((d) => (d.mult === 1 ? d.n : 0)).sort((a, b) => a - b).join() === '1,5,20') {
-    return { kind: 'breakfast', big: 26, title: 'Pequeno-almoço' }
-  }
   return null
 }
 
