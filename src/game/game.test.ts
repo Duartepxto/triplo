@@ -135,8 +135,8 @@ describe('big throws', () => {
     expect(kind(501, 'T20 T20 20')).toBe('ton40')
     expect(kind(501, 'T20 20 20')).toBe('ton')
     // The first and the last of each step.
-    expect(['T20 20 19', 'T20 T20 -', 'T20 19 D20', 'T20 T19 2', 'T20 T20 19', 'T20 T20 D10', 'T20 T20 13', 'T20 T20 D19', 'T20 T20 D20', 'T20 T20 T19'].map((v) => kind(501, v)))
-      .toEqual([undefined, undefined, 'ton', 'ton', 'ton20', 'ton40', 'ton20', 'ton40', 'ton60', 'ton60'])
+    expect(['T20 20 19', 'T20 T20 -', 'T20 1 D20', 'T20 T19 2', 'T20 T20 19', 'T20 T20 D10', 'T20 T20 13', 'T20 T20 D19', 'T20 T20 D20', 'T20 T20 T19'].map((v) => kind(501, v)))
+      .toEqual([undefined, undefined, 'ton20', 'ton20', 'ton20', 'ton40', 'ton20', 'ton40', 'ton60', 'ton60'])
     expect(kind(501, 'T19 T19 T19')).toBe('bed')
     expect(kind(501, '20 T20 D20')).toBe('shanghai')
     expect(kind(501, 'Bull 25 25')).toBe('hattrick')

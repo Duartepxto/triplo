@@ -50,8 +50,8 @@ export function momentOf(t: Table, { mode, doubleOut }: Config): Moment | null {
   if (first.mult > 1 && same(darts)) return { kind: 'bed', big: face, title: 'Três no mesmo sítio' }
   if (points >= 160) return { kind: 'ton60', big: points, title: 'Quase o máximo' }
   if (points >= 140) return { kind: 'ton40', big: points, title: 'Que ronda' }
-  if (points >= 120) return { kind: 'ton20', big: points, title: 'Grande ronda' }
-  if (points >= 100) return { kind: 'ton', big: points, title: points === 100 ? 'Cem certinhos' : 'Mais de cem' }
+  if (points > 100) return { kind: 'ton20', big: points, title: 'Grande ronda' }
+  if (points === 100) return { kind: 'ton', big: points, title: 'Cem certinhos' }
   if (darts.map((d) => (d.mult === 1 ? d.n : 0)).sort((a, b) => a - b).join() === '1,5,20') {
     return { kind: 'breakfast', big: 26, title: 'Pequeno-almoço' }
   }

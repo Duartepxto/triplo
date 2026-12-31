@@ -24,8 +24,8 @@ As jogadas grandes mudam a cor de toda a interface, cada uma com a sua animaçã
 | Jogada | O que é | Animação |
 | --- | --- | --- |
 | Pequeno-almoço | 20, 5 e 1 simples, 26 pontos | Um ovo estrelado espreita no canto |
-| Mais de cem | 100 a 119 | Os anéis do alvo a abrir, na cor do sisal |
-| Grande ronda | 120 a 139 | Degraus a subir, em amarelo |
+| Cem certinhos | 100 | Os anéis do alvo a abrir, na cor do sisal |
+| Grande ronda | 101 a 139 | Degraus a subir, em amarelo |
 | Que ronda | 140 a 159 | Calor a subir com faíscas, em laranja |
 | Quase o máximo | 160 a 179 | Os feixes do 180, mas o último fica curto, em magenta |
 | Máximo | 180 | Três feixes vermelhos que batem à vez, um clarão, as fatias a rodar e confetes |

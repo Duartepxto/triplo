@@ -51,10 +51,10 @@
 [data-kind='ton40'] i:first-child { inset: 20% 0 0; background: linear-gradient(transparent, #d9660c 70%, #ff9330); animation: heat 2.5s var(--out) both; }
 [data-kind='ton40'] i:nth-child(n + 2) { left: calc(var(--x) * 100%); bottom: -4%; --d: calc(6px + var(--y) * 10px); width: var(--d); height: var(--d); border-radius: 50%; background: #ffe2a3; animation: ember calc(1.2s + var(--y) * .7s) ease-out calc(var(--x) * 600ms + 100ms) both; }
 
-/* 120 or more: one step higher after another */
+/* 101 or more: one step higher after another */
 [data-kind='ton20'] i { left: calc(var(--i) * 100% / 6); bottom: 0; width: calc(100% / 6 + 1px); height: calc(20% + var(--i) * 14%); background: linear-gradient(#ffdc7d, #f2b51d); transform-origin: bottom; animation: climb 1.8s var(--out) calc(var(--i) * 80ms) both; }
 
-/* 100 or more: the rings of the board going out over the sisal */
+/* 100 exactly: the rings of the board going out over the sisal */
 [data-kind='ton'] i { left: 50%; top: 34%; width: 90vmax; height: 90vmax; margin: -45vmax; border-radius: 50%; border: 3vmax solid #fff7e0; animation: ripple 1.3s var(--out) calc(var(--i) * 150ms) both; }
 [data-kind='ton'] i:nth-child(2) { border-color: #d0564b; }
 [data-kind='ton'] i:nth-child(4) { border-color: #3f9b72; }
