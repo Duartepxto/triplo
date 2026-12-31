@@ -1,0 +1,33 @@
+{
+  "name": "triplo",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "telemovel": "vite --mode telemovel",
+    "apk": "npm run build && node android/montar.ts",
+    "visao": "node garagem/janela.ts",
+    "build": "tsc --noEmit && vite build",
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit",
+    "sim:ver": "node sim/look.ts",
+    "sim:medir": "node sim/evaluate.ts",
+    "sim:video": "node sim/watch.ts",
+    "garagem:medir": "node garagem/medir.ts"
+  },
+  "dependencies": {
+    "@fontsource-variable/inter": "^6.0.1",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.4.0",
+    "typescript": "^7.1.2",
+    "vite": "^8.4.6",
+    "vitest": "^5.1.2"
+  }
+}
