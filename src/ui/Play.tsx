@@ -95,7 +95,7 @@ export function Play({ match, onChange, camera = null }: { match: Match; onChang
             <button className="glass round" disabled={match.visits.length === 1 && current.darts.length === 0}
               aria-label={back} title={back} onClick={() => onChange(undo(match))}><Back /></button>
           )}
-          <span className="game">{cricket ? 'Cricket' : mode}</span>
+          <span className="game">{cricket ? 'Cricket' : mode}<small>Ronda {Math.floor(current.index / t.players.length) + 1}</small></span>
           <nav className="glass">
             <button aria-label="Rondas do jogo" title="Rondas do jogo" onClick={() => setOpen({ kind: 'rounds' })}><History /></button>
             {onChange && (

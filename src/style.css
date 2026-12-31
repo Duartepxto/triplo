@@ -201,6 +201,8 @@ h1, h2 { font-weight: 600; letter-spacing: -0.02em; }
 .play:is([data-pad], [data-cricket]) .status { justify-content: start; }
 .play:is([data-pad], [data-cricket]) .score { font-size: 56px; grid-area: 1 / 2 / 3 / 3; }
 
+.game small { display: block; font-size: 14px; font-weight: 500; line-height: 1.2; color: var(--quiet); white-space: nowrap; font-variant-numeric: tabular-nums; }
+
 /* Camera */
 .top nav [data-on] { color: var(--mark); }
 .spot { fill: #fff; stroke: #000; stroke-width: 2; animation: light .35s var(--out); }
