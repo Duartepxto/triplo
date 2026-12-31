@@ -4,6 +4,7 @@ import { label, MISS, spoken, type Dart } from '../game/dart'
 import { correct, newMatch, nextPlayer, table, takeDarts, throwDart, undo, type Match, type Table, type Visit } from '../game/match'
 import type { Moment } from '../game/moments'
 import { useFocus, usePinned } from '../store'
+import { INSTALLED } from '../name'
 import { Board } from './Board'
 import { CAMERA_SAYS, CameraSheet } from './CameraSheet'
 import { Celebration, useMoment } from './Celebration'
@@ -103,7 +104,7 @@ export function Play({ match, onChange, camera = null }: { match: Match; onChang
             {onChange && (
               <>
                 {camera && <button aria-label="Câmara" title="Câmara" data-on={filming || undefined} onClick={() => setOpen({ kind: 'camera' })}><CameraIcon /></button>}
-                <a href="#ver" target="_blank" rel="noreferrer" aria-label="Vista dos amigos" title="Vista dos amigos"><Friends /></a>
+                {!INSTALLED && <a href="#ver" target="_blank" rel="noreferrer" aria-label="Vista dos amigos" title="Vista dos amigos"><Friends /></a>}
                 <button aria-label="Terminar jogo" title="Terminar jogo" onClick={() => setOpen({ kind: 'end' })}><Close /></button>
               </>
             )}

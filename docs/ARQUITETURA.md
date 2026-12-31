@@ -179,6 +179,12 @@ O dardo voa menos de meio segundo, por isso contam muito as imagens por segundo 
 
 A parte do voo que a câmara não apanhou é calculada e aparece identificada como estimada. Uma segunda câmara só entra se uma não chegar.
 
+## Android
+
+O APK leva a aplicação já construída dentro e mostra-a num WebView (`android/src/app/triplo/Main.java`). Não usa bibliotecas nem Gradle: `android/montar.ts` chama as ferramentas do Android SDK. O endereço interno é o que o Android reserva para isto, o que dá acesso à câmara sem servidor. A aplicação não pede permissão de internet.
+
+É assinado com a chave de desenvolvimento do meu computador, que fica fora do repositório. Uma atualização só instala por cima se vier assinada com a mesma chave.
+
 ## Por decidir
 
 - **Servidor:** qual e onde fica alojado. Só é preciso na fase 4. O navegador do telemóvel só dá acesso à câmara em páginas seguras (HTTPS), o que favorece um servidor na internet em vez de só o portátil na rede de casa.
@@ -187,4 +193,5 @@ A parte do voo que a câmara não apanhou é calculada e aparece identificada co
 - **Posição da câmara:** se uma só serve para a pontuação e para o voo.
 - **Página web ou app no telemóvel:** depende de o navegador dar imagens por segundo suficientes para seguir o dardo.
 - **Deteção:** no simulador, o modelo treinado ganhou às regras escritas à mão. Falta confirmar com as fotografias da fase 1.
+- **iPhone:** a aplicação instalável só existe para Android.
 - **Regras de casa:** se é obrigatório fechar com um duplo e que variante de cricket jogamos.

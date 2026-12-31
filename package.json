@@ -6,6 +6,8 @@
   "scripts": {
     "dev": "vite",
     "telemovel": "vite --mode telemovel",
+    "apk": "npm run build && node android/montar.ts",
+    "visao": "node garagem/janela.ts",
     "build": "tsc --noEmit && vite build",
     "test": "vitest run",
     "typecheck": "tsc --noEmit",

@@ -2,7 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import type { Advice } from '../vision/advice'
 import type { Happening, Watching } from '../vision/watcher'
 import type { Dart } from '../game/dart'
-import type { FromWatcher, ToWatcher } from './watch.worker'
+import type { FromWatcher, ToWatcher, View } from './watch.worker'
 
 export type CameraState = 'off' | 'starting' | Watching
 export type Seeing = Extract<Happening, { kind: 'dart' | 'cleared' }>
@@ -11,7 +11,7 @@ export type Seeing = Extract<Happening, { kind: 'dart' | 'cleared' }>
 export interface Proof { photo: Blob | null; took: number }
 
 /** A dart as the camera saw it, over the video, from 0 to 1 each way. */
-export interface Spot { at: [number, number]; dart: Dart; doubt: boolean }
+export interface Spot { at: [number, number]; dart: Dart; doubt: boolean; sure: number }
 
 export interface Camera {
   state: CameraState
@@ -19,6 +19,12 @@ export interface Camera {
   stream: MediaStream | null
   /** The edge of the board over the video, from 0 to 1 each way. */
   outline: [number, number][] | null
+  /** Every wire of the board, in the same way. */
+  wires: [number, number][][]
+  /** What the model saw the last time it looked. Only when asked to explain itself. */
+  view: View | null
+  /** How long the last reading took, in milliseconds. */
+  took: number
   /** The darts seen since the board was last empty. */
   spots: Spot[]
   advice: Advice | null
@@ -42,18 +48,21 @@ const phone = async () => {
 function explain(e: unknown): string {
   const name = e instanceof Error ? (e.message === 'insecure' ? 'insecure' : e.name) : ''
   if (name === 'insecure') return 'O navegador só deixa usar a câmara num endereço seguro (HTTPS).'
-  if (name === 'NotAllowedError') return 'A câmara está bloqueada. Autoriza-a nas definições do navegador e tenta outra vez.'
+  if (name === 'NotAllowedError') return 'A câmara está bloqueada. Autoriza-a nas definições e tenta outra vez.'
   if (name === 'NotFoundError' || name === 'OverconstrainedError') return 'Não encontrei nenhuma câmara neste aparelho.'
   if (name === 'NotReadableError') return 'A câmara está a ser usada por outra aplicação. Fecha-a e tenta outra vez.'
   return 'Não consegui ligar a câmara. Tenta outra vez.'
 }
 
 /** Turns a camera into darts. The video never leaves this device and is not kept. */
-export function useCamera(keep = false): Camera {
+export function useCamera(keep = false, showing = false): Camera {
   const [state, setState] = useState<CameraState>('off')
   const [error, setError] = useState<string | null>(null)
   const [stream, setStream] = useState<MediaStream | null>(null)
   const [outline, setOutline] = useState<Camera['outline']>(null)
+  const [wires, setWires] = useState<Camera['wires']>([])
+  const [view, setView] = useState<View | null>(null)
+  const [took, setTook] = useState(0)
   const [spots, setSpots] = useState<Spot[]>([])
   const [advice, setAdvice] = useState<Advice | null>(null)
   /** From the moment it starts reading until the answer comes. */
@@ -64,6 +73,9 @@ export function useCamera(keep = false): Camera {
 
   const clean = useCallback(() => {
     setOutline(null)
+    setWires([])
+    setView(null)
+    setTook(0)
     setSpots([])
     setAdvice(null)
     setReading(false)
@@ -114,6 +126,10 @@ export function useCamera(keep = false): Camera {
       if (data.kind === 'loaded') return
       setReading(false)
       setAdvice(data.advice)
+      if (data.view) {
+        setView(data.view)
+        setTook(data.took)
+      }
       setState((s) => (s === 'starting' ? 'searching' : s))
       if (snapping) {
         snapping = false
@@ -131,10 +147,11 @@ export function useCamera(keep = false): Camera {
           // The phone moved: the marks on the video are in the wrong place now.
           setSpots([])
           setOutline(h.outline.map(([x, y]) => [x / data.width, y / data.height]))
+          setWires(h.wires.map((line) => line.map(([x, y]) => [x / data.width, y / data.height])))
           listener.current?.({ kind: 'board' }, proof)
         } else {
           if (h.kind === 'cleared') setSpots([])
-          else setSpots((old) => [...old, { at: [h.pixel[0] / data.width, h.pixel[1] / data.height], dart: h.dart, doubt: h.doubt }])
+          else setSpots((old) => [...old, { at: [h.pixel[0] / data.width, h.pixel[1] / data.height], dart: h.dart, doubt: h.doubt, sure: h.sure }])
           listener.current?.(h, proof)
         }
       }
@@ -158,7 +175,7 @@ export function useCamera(keep = false): Camera {
           if (over) frame.close()
           else {
             snapping = wanted.current !== null
-            worker.postMessage({ frame, time, keep, snap: snapping } satisfies ToWatcher, [frame])
+            worker.postMessage({ frame, time, keep, snap: snapping, explain: showing } satisfies ToWatcher, [frame])
           }
         } catch {
           // No picture at this very moment. The next one will do.
@@ -166,7 +183,7 @@ export function useCamera(keep = false): Camera {
         }
       }, EVERY)
     }).catch((e: unknown) => { if (!over) fail(explain(e)) })
-  }, [stop, clean, keep])
+  }, [stop, clean, keep, showing])
 
   useEffect(() => () => end.current?.(), [])
   const listen = useCallback<Camera['listen']>((f) => { listener.current = f }, [])
@@ -175,5 +192,5 @@ export function useCamera(keep = false): Camera {
     wanted.current = end.current ? done : null
     if (!end.current) done(null)
   }), [])
-  return { state: reading && state !== 'off' ? 'reading' : state, spots, advice, error, stream, outline, start, stop, listen, snap }
+  return { state: reading && state !== 'off' ? 'reading' : state, spots, advice, error, stream, outline, wires, view, took, start, stop, listen, snap }
 }

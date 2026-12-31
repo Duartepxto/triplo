@@ -48,9 +48,9 @@ export default function CameraGallery() {
         {POSES.map((p) => {
           const still = p.picture && stills?.[p.picture]
           const camera: Camera = {
-            state: p.state, error: p.error ?? null, stream: null, advice: p.advice ?? null,
+            state: p.state, error: p.error ?? null, stream: null, wires: [], view: null, took: 0, advice: p.advice ?? null,
             outline: still && p.state !== 'searching' ? still.outline : null,
-            spots: still ? still.spots.slice(0, p.darts ?? 0).map((s, i) => ({ ...s, doubt: !!p.doubt && i === 2 })) : [],
+            spots: still ? still.spots.slice(0, p.darts ?? 0).map((s, i) => ({ ...s, sure: 1, doubt: !!p.doubt && i === 2 })) : [],
             start: nothing, stop: nothing, listen: nothing, snap: async () => null,
           }
           return (

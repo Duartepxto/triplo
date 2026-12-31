@@ -87,3 +87,32 @@
 .pose-pass i { display: none; }
 .pose .camera-state { margin-top: auto; }
 .pose .viewfinder .camera-state { margin: 0; }
+
+/* The live camera with what the model recognises, as a window on the computer. */
+.vision { height: 100dvh; padding: 16px 20px 20px; display: grid; grid-template: auto minmax(0, 1fr) / minmax(0, 1fr) clamp(260px, 26vw, 340px); gap: 16px 24px; }
+.vision .lab-head { grid-column: 1 / -1; }
+.vision h1 { font-size: 22px; }
+.vision-buttons { margin-left: auto; display: flex; gap: 8px; }
+.vision-buttons > * { min-height: 44px; padding-inline: 16px; font-size: 15px; }
+.vision-buttons select { padding-right: 38px; max-width: 260px; }
+.vision-tag { padding: 4px 12px; border-radius: 12px; background: var(--surface); color: var(--quiet); font-size: 15px; }
+.vision-live { min-height: 0; display: grid; place-items: center; container-type: size; }
+.vision .viewfinder { margin: 0; }
+.vision .viewfinder :is(video, img) { max-height: 100cqh; max-width: 100cqw; }
+.vision .viewfinder polyline { fill: none; stroke: var(--mark); stroke-width: 1; opacity: .75; }
+.vision .viewfinder[data-state='blocked'] polyline { stroke: var(--alert); }
+.vision .viewfinder small { margin-left: 6px; font-size: 13px; font-weight: 500; color: var(--quiet); }
+.vision-off { width: min(100%, 380px); display: grid; gap: 12px; }
+.vision-side { min-height: 0; overflow: auto; display: flex; flex-direction: column; gap: 14px; }
+.vision-side .note { margin: 0; font-size: 15px; }
+.vision-side figcaption { margin-top: 8px; color: var(--quiet); font-size: 15px; }
+.vision-flat { position: relative; aspect-ratio: 1; max-height: 42dvh; margin: 0 auto; border-radius: 20px; overflow: hidden; background: var(--surface); }
+.vision-flat canvas { display: block; width: 100%; height: 100%; }
+.vision-flat canvas[hidden] { display: none; }
+.vision-flat i { position: absolute; width: 16px; height: 16px; margin: -8px; border: 2px solid #fff; border-radius: 50%; box-shadow: 0 0 0 1px #000, inset 0 0 0 1px #000; }
+.vision-darts { background: var(--surface); border-radius: 16px; padding: 0 16px; }
+.vision-darts li { min-height: 44px; display: flex; align-items: center; justify-content: space-between; gap: 12px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.vision-darts li + li { border-top: 1px solid var(--fill); }
+.vision-darts .quiet { font-weight: 400; font-size: 15px; }
+.vision-darts [data-doubt] > :first-child { color: var(--alert); }
+@media (max-width: 800px) { .vision-side .camera-note { order: -2; } .vision-side .vision-darts { order: -1; } .vision { height: auto; min-height: 100dvh; grid-template: auto auto auto / minmax(0, 1fr); } .vision-live { container-type: inline-size; } .vision .viewfinder :is(video, img) { max-height: 60dvh; } }

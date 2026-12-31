@@ -87,8 +87,8 @@ export function Setup({ history, onForget, onStart }: {
       <button className="primary" disabled={everyone.length === 0} onClick={() => onStart(newMatch({ mode, doubleOut, rounds, players: everyone }))}>
         Começar
       </button>
-      {/* While developing: only what the camera sees, with no score to go bust. */}
-      {import.meta.env.DEV && <a className="text-button wide" href="#garagem">Testar só a câmara</a>}
+      {/* Only what the camera sees, with no score to go bust. While developing, it also keeps count. */}
+      <a className="text-button wide" href={import.meta.env.DEV ? '#garagem' : '#visao'}>Testar só a câmara</a>
 
       {history.length > 0 && (
         <section>

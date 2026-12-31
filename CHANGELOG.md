@@ -2,8 +2,10 @@
 
 O que mudou em cada versão, da mais recente para a mais antiga.
 
-## Por lançar
+## 0.1.0
 
+- Aplicação para Android, que funciona sem internet e sem o portátil.
+- Janela da visão: a câmara em direto com o alvo, os arames e os dardos que o modelo reconhece, e o que ele próprio vê.
 - Ao criar o jogo dá para escolher um limite de rondas, de 1 a 50.
 - O número da ronda aparece no topo do jogo.
 - Corrigido: no cricket a jogar sozinho, um número fechado não dava pontos.

@@ -13,10 +13,10 @@ import type { Picture } from './picture.ts'
 export type Watching = 'searching' | 'ready' | 'reading' | 'blocked'
 export type Happening =
   | { kind: 'state'; state: Watching }
-  /** Where the edge of the doubles is in the picture, to draw it over the video. */
-  | { kind: 'board'; outline: [number, number][] }
-  /** `pixel` is where the point is in the picture. */
-  | { kind: 'dart'; dart: Dart; x: number; y: number; doubt: boolean; pixel: [number, number] }
+  /** Where the edge of the doubles and every wire are in the picture, to draw them over the video. */
+  | { kind: 'board'; outline: [number, number][]; wires: [number, number][][] }
+  /** `pixel` is where the point is in the picture. `sure` goes from 0 to 1. */
+  | { kind: 'dart'; dart: Dart; x: number; y: number; doubt: boolean; sure: number; pixel: [number, number] }
   | { kind: 'cleared' }
 
 /** The picture must be still for this long, in milliseconds, before it is read. */
@@ -273,8 +273,17 @@ function stays(then: Flat, last: Flat, now: Flat, size: number): boolean {
   return fresh > 0 && same > 0.8 * fresh
 }
 
+/** What the model was given and what it made of it, to be shown. `seen` is null when the board is empty. */
+export type OnLook = (flat: Float32Array, seen: ReturnType<typeof locate> | null) => void
+
+/** The wires of a board, in millimetres. */
+const RINGS = [R.bull, R.outer, R.trebleIn, R.trebleOut, R.doubleIn, R.doubleOut].map((r) =>
+  Array.from({ length: 49 }, (_, i): [number, number] => [r * Math.sin((i * Math.PI) / 24), -r * Math.cos((i * Math.PI) / 24)]))
+const SPOKES = Array.from({ length: 20 }, (_, i) => ((i + 0.5) * Math.PI) / 10).map((a) =>
+  [R.outer, R.doubleOut].map((r): [number, number] => [r * Math.sin(a), -r * Math.cos(a)]))
+
 /** `onRead` is called right before the slow part, so the screen can say so at once. */
-export function makeWatcher(model: Model, onRead: () => void = () => {}) {
+export function makeWatcher(model: Model, onRead: () => void = () => {}, onLook: OnLook = () => {}) {
   let state: Watching = 'searching'
   let c: Calibration | null = null
   let where: Float32Array | null = null
@@ -300,6 +309,7 @@ export function makeWatcher(model: Model, onRead: () => void = () => {}) {
   const outline = (k: Calibration): Happening => ({
     kind: 'board',
     outline: Array.from({ length: 48 }, (_, i) => toPicture(k, R.doubleOut * Math.sin((i * Math.PI) / 24), -R.doubleOut * Math.cos((i * Math.PI) / 24))),
+    wires: [...RINGS, ...SPOKES].map((line) => line.map(([x, y]) => toPicture(k, x, y))),
   })
   const become = (to: Watching): Happening[] => {
     if (state === to) return []
@@ -381,6 +391,7 @@ export function makeWatcher(model: Model, onRead: () => void = () => {}) {
     const k = is
     if (!last || !empty) {
       last = empty = flatten(clear, k)
+      onLook(last, null)
       adopt(k)
       glanceOfLast = glance(p, places(k))
       lastGood = time
@@ -409,6 +420,7 @@ export function makeWatcher(model: Model, onRead: () => void = () => {}) {
     if (left < BARE || (left < 4 * BARE && locate(model, bare, now).sure < ENOUGH)) {
       settle(now)
       empty = now
+      onLook(now, null)
       return [...out, ...become('ready'), { kind: 'cleared' }]
     }
     // Some darts came out and nothing else is new.
@@ -422,12 +434,13 @@ export function makeWatcher(model: Model, onRead: () => void = () => {}) {
       return [...out, ...become('blocked')]
     }
     const seen = locate(model, last, now)
+    onLook(now, seen)
     const margin = toWire(seen.x, seen.y)
     const done = () => {
       settle(now)
       // Not a dart, but it stays: something fell, or the light changed. It is part of the board now.
       if (seen.sure < ENOUGH) return become('ready')
-      return [...become('ready'), { kind: 'dart' as const, dart: dartAt(seen.x, seen.y), x: seen.x, y: seen.y, doubt: margin < 1 || seen.sure < SURE, pixel: toPicture(k, seen.x, seen.y) }]
+      return [...become('ready'), { kind: 'dart' as const, dart: dartAt(seen.x, seen.y), x: seen.x, y: seen.y, doubt: margin < 1 || seen.sure < SURE, sure: seen.sure, pixel: toPicture(k, seen.x, seen.y) }]
     }
     if (seen.sure >= SURE) return [...out, ...done()]
     // A hand can look a little like a dart, but it does not stay still for long.

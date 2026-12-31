@@ -25,6 +25,7 @@
     "src",
     "sim",
     "garagem",
+    "android",
     "vite.config.ts"
   ]
 }

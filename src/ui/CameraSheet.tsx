@@ -24,7 +24,7 @@ const ADVICE: Record<Advice, string> = {
 /** What to do now, in one or two sentences. */
 function nextStep({ state, advice, error, spots }: Camera): string {
   if (state === 'off') return error ? '' : 'Prende o telemóvel um pouco ao lado do alvo, com o alvo inteiro na imagem e sem dardos.'
-  if (state === 'starting') return 'Se o navegador perguntar, autoriza a câmara.'
+  if (state === 'starting') return 'Se aparecer um pedido, autoriza a câmara.'
   if (state === 'searching') return advice ? ADVICE[advice] : 'Mostra o alvo inteiro, sem dardos e sem ninguém à frente.'
   if (state === 'blocked') return 'Assim que o alvo ficar à vista, continua sozinho.'
   if (state === 'reading') return 'Só um instante.'
@@ -37,8 +37,8 @@ function nextStep({ state, advice, error, spots }: Camera): string {
 export const pretend = import.meta.env.DEV ? async () => (await import('../lab/fakeCamera')).fakeCamera() : null
 
 /** The live picture, with what the camera understood drawn over it. `still` stands in for the video in the gallery. */
-export function Viewfinder({ camera, still }: { camera: Camera; still?: string }) {
-  const { state, stream, outline, spots } = camera
+export function Viewfinder({ camera, still, detail = false }: { camera: Camera; still?: string; detail?: boolean }) {
+  const { state, stream, outline, wires, spots } = camera
   const video = useRef<HTMLVideoElement>(null)
   useEffect(() => {
     const el = video.current
@@ -52,12 +52,13 @@ export function Viewfinder({ camera, still }: { camera: Camera; still?: string }
       {still ? <img src={still} alt="Imagem da câmara" /> : <video ref={video} muted playsInline aria-label="Imagem da câmara" />}
       {outline ? (
         <svg viewBox="0 0 1 1" preserveAspectRatio="none" aria-hidden="true">
+          {detail && wires.map((line, i) => <polyline key={i} points={line.map((p) => p.join(',')).join(' ')} vectorEffect="non-scaling-stroke" />)}
           <polygon key={outline[0]?.join()} pathLength={1} points={outline.map((p) => p.join(',')).join(' ')} vectorEffect="non-scaling-stroke" />
         </svg>
       ) : <div className="viewfinder-aim" aria-hidden="true" />}
       {outline && spots.map((s, i) => (
         <span key={i} className="viewfinder-dart" data-doubt={s.doubt || undefined} data-left={s.at[0] > 0.7 || undefined} style={{ '--row': i % 3, left: `${s.at[0] * 100}%`, top: `${s.at[1] * 100}%` } as CSSProperties}>
-          <b>{label(s.dart)}{s.doubt && '?'}</b>
+          <b>{label(s.dart)}{s.doubt && '?'}{detail && <small>{Math.round(s.sure * 100)}%</small>}</b>
         </span>
       ))}
       <p className="camera-state" data-state={state} aria-live="polite"><i />{state !== 'ready' || (spots.length > 0 && spots.length < 3) ? CAMERA_SAYS[state] : spots.length ? 'Ronda completa' : 'Alvo encontrado'}</p>
@@ -71,7 +72,7 @@ export function CameraNote({ camera }: { camera: Camera }) {
   return (
     <>
       {camera.error && <p className="note camera-error" role="alert">{camera.error}</p>}
-      {text && <p className="note camera-note" data-advice={camera.advice && camera.state !== 'off' ? true : undefined}>{text}</p>}
+      {text && <p className="note camera-note" data-advice={camera.advice && text.endsWith(ADVICE[camera.advice]) ? true : undefined}>{text}</p>}
     </>
   )
 }
