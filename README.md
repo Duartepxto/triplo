@@ -40,7 +40,7 @@ Há mais, como o hat-trick, o fecho de 170 e o jogo perfeito de nove dardos. Na 
 
 ## Instalar no telemóvel (Android)
 
-1. No telemóvel, abre a [última versão](https://github.com/Duartepxto/triplo/releases/latest) e descarrega `triplo.apk`. Como o repositório é privado, tens de ter sessão iniciada no GitHub.
+1. No telemóvel, abre a [última versão](https://github.com/Duartepxto/triplo/releases/latest) e descarrega `triplo.apk`.
 2. Abre o ficheiro e deixa o navegador instalar aplicações desta origem.
 3. Abre o Triplo e autoriza a câmara.
 
