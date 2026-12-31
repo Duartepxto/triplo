@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { checkout } from './checkout'
 import { label, MISS, value, type Dart, type Multiplier } from './dart'
-import { momentOf } from './moments'
+import { celebrate, momentOf } from './moments'
 import { correct, isDead, isMaximum, newMatch, nextPlayer, stats, table, throwDart, undo, type Match, type Mode, takeDarts } from './match'
 
 const d = (s: string): Dart => {
@@ -148,6 +148,26 @@ describe('big throws', () => {
     expect(kind(501, 'T20 T20 T20', '20 20 20', 'T17 20 20', 'T20 T20 Bull')).toBe('fish')
     expect(kind(301, 'T20 T20 T20', 'T20 T7 D20')).toBe('finish')
     expect(kind(301, 'T20 T20 T20', 'T20 1 D20', 'D10')).toBe('win')
+  })
+})
+
+describe('when to celebrate', () => {
+  const before = throwDart(throwDart(start(501), d('T20')), d('T20'))
+  const full = throwDart(before, d('15'))
+  it('celebrates the dart that ends the visit', () => {
+    expect(celebrate(before.visits, full)).toMatchObject({ moment: { kind: 'ton', big: 135 }, player: 0 })
+    expect(celebrate(start(501).visits, before)).toBe(null)
+    expect(celebrate(before.visits, throwDart(before, MISS))).toBe(null)
+  })
+  it('does so when the camera gives several darts at once, or the last one and the empty board', () => {
+    const one = throwDart(start(501), d('T20'))
+    expect(celebrate(one.visits, full)).toMatchObject({ moment: { kind: 'ton' }, player: 0 })
+    expect(celebrate(before.visits, takeDarts(full))).toMatchObject({ moment: { big: 135 }, player: 0 })
+  })
+  it('goes on when only the turn was passed, and stops on a correction', () => {
+    expect(celebrate(full.visits, takeDarts(full))).toBe('keep')
+    expect(celebrate(full.visits, correct(full, 0, 2, d('20')))).toBe(null)
+    expect(celebrate(full.visits, undo(full))).toBe(null)
   })
 })
 

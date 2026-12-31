@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type CSSProperties } from 'react'
-import { momentOf, type Moment, type MomentKind } from '../game/moments'
-import type { Config, Table } from '../game/match'
+import { celebrate, type MomentKind, type Shown } from '../game/moments'
+import type { Match } from '../game/match'
 
 /** The colour that floods the interface, and for how long. The common ones are short. */
 const LOOK: Record<MomentKind, { flood: string; ms: number; parts: number }> = {
@@ -18,28 +18,26 @@ const LOOK: Record<MomentKind, { flood: string; ms: number; parts: number }> = {
   breakfast: { flood: '#000000', ms: 2200, parts: 1 },
 }
 
-/** Only for a dart that has just been thrown: corrections and reloads stay quiet. */
-export function useMoment(t: Table, config: Config): Moment | null {
-  const [moment, setMoment] = useState<Moment | null>(null)
-  const count = t.players.reduce((n, p) => n + p.visits.reduce((m, v) => m + v.darts.length, 0), 0)
-  const before = useRef(count)
-  const found = momentOf(t, config)
-  const key = found ? `${found.kind} ${found.big}` : ''
-  const latest = useRef(found)
-  latest.current = found
+/** Only for darts that have just been thrown: corrections and reloads stay quiet. */
+export function useMoment(match: Match): Shown | null {
+  const [shown, setShown] = useState<Shown | null>(null)
+  const before = useRef(match.visits)
+  const timer = useRef(0)
 
   useEffect(() => {
-    const thrown = count === before.current + 1
-    before.current = count
-    const now = thrown ? latest.current : null
-    setMoment(now)
+    const now = celebrate(before.current, match)
+    before.current = match.visits
+    if (now === 'keep') return
+    clearTimeout(timer.current)
+    setShown(now)
     if (!now) return
-    if (now.kind !== 'breakfast') navigator.vibrate?.(now.kind === 'ton' ? 40 : [40, 60, 40, 60, 120])
-    const timer = setTimeout(() => setMoment(null), LOOK[now.kind].ms)
-    return () => clearTimeout(timer)
-  }, [count, key])
+    const { kind } = now.moment
+    if (kind !== 'breakfast') navigator.vibrate?.(kind === 'ton' ? 40 : [40, 60, 40, 60, 120])
+    timer.current = window.setTimeout(() => setShown(null), LOOK[kind].ms)
+  }, [match])
+  useEffect(() => () => clearTimeout(timer.current), [])
 
-  const kind = moment?.kind
+  const kind = shown?.moment.kind
   useEffect(() => {
     if (!kind) return
     const root = document.documentElement
@@ -54,7 +52,7 @@ export function useMoment(t: Table, config: Config): Moment | null {
       if (bar) bar.content = '#000000'
     }
   }, [kind])
-  return moment
+  return shown
 }
 
 /** Moving shapes behind the score. How each one looks is in celebration.css. */

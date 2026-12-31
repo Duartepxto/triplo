@@ -2,6 +2,11 @@
 
 O que mudou em cada versão, da mais recente para a mais antiga.
 
+## 0.1.1
+
+- Corrigido: a animação de uma grande jogada não aparecia quando a câmara entregava dois dardos de seguida, e parava se os dardos fossem logo tirados.
+- Nos jogos de 301 a 901, o ecrã diz que o número grande são os pontos por fazer e quantos fizeste na ronda.
+
 ## 0.1.0
 
 - Aplicação para Android, que funciona sem internet e sem o portátil.

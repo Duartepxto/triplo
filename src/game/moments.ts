@@ -1,5 +1,5 @@
 import type { Dart } from './dart'
-import { isMaximum, type Config, type Table } from './match'
+import { isMaximum, table, type Config, type Match, type Table } from './match'
 
 export type MomentKind =
   | 'nine' | 'fish' | 'finish' | 'win'
@@ -54,4 +54,22 @@ export function momentOf(t: Table, { mode, doubleOut }: Config): Moment | null {
     return { kind: 'breakfast', big: 26, title: 'Pequeno-almoço' }
   }
   return null
+}
+
+export interface Shown { moment: Moment; player: number }
+
+/**
+ * What to celebrate when a match goes from `was` to `now`. Several darts, and even the change of turn, may
+ * arrive at once from the camera. Null stops whatever is on, and 'keep' leaves it: only the turn was passed.
+ */
+export function celebrate(was: Dart[][], now: Match): Shown | 'keep' | null {
+  const old = was.flat()
+  const darts = now.visits.flat()
+  // A dart corrected or taken back is not a throw.
+  if (darts.length < old.length || old.some((d, i) => d.n !== darts[i]?.n || d.mult !== darts[i]?.mult)) return null
+  if (darts.length === old.length) return 'keep'
+  const passed = now.visits.length > 1 && now.visits.at(-1)?.length === 0
+  const t = table(passed ? { ...now, visits: now.visits.slice(0, -1) } : now)
+  const moment = momentOf(t, now.config)
+  return moment && { moment, player: t.winner ?? t.current.player }
 }

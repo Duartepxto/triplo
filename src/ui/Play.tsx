@@ -27,7 +27,8 @@ export function Play({ match, onChange, camera = null }: { match: Match; onChang
   const [pinned, setPinned] = usePinned()
   const [focus, setFocus] = useFocus()
   const t = table(match)
-  const moment = useMoment(t, match.config)
+  const shown = useMoment(match)
+  const moment = shown?.moment ?? null
   useAwake()
 
   // What the camera was not sure about, as `visit-dart`, until someone touches it.
@@ -68,7 +69,7 @@ export function Play({ match, onChange, camera = null }: { match: Match; onChang
   if (!player || !following) return null
 
   // A big throw or a win always belongs to whoever threw it.
-  const large = (winner === null ? !moment && t.players.find((p) => p.name === focus) : t.players[winner]) || player
+  const large = (shown ? t.players[shown.player] : winner === null ? t.players.find((p) => p.name === focus) : t.players[winner]) || player
   const round = Math.floor(current.index / t.players.length) + 1
   const { rounds } = match.config
 
@@ -219,7 +220,9 @@ function Hero({ name, score, thrower, onName, visit, ended, canFinish, moment, c
   const thrown = visit.darts.length > 0
   const status = ended ? ended
     : thrower ? `${thrower}: ${thrown ? summary(visit, cricket) : 'a jogar'}`
-    : thrown ? summary(visit, cricket) : canFinish ? '' : 'A jogar'
+    : cricket || visit.bust ? (thrown ? summary(visit, cricket) : 'A jogar')
+    // The big number counts down, and is easy to take for what was just made.
+    : thrown ? `por fazer, ${visit.points} nesta ronda` : 'por fazer'
   return (
     <div className="hero" data-bust={(visit.bust && !ended) || undefined}>
       <h1>{onName ? <button onClick={onName} aria-label={`${name}. Escolher quem aparece em grande`}><span>{name}</span><Chevron /></button> : name}</h1>
