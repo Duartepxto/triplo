@@ -1,0 +1,72 @@
+/* The two development pages: training and reaction. */
+.lab { max-width: 1120px; margin: 0 auto; padding: 16px 20px 56px; display: grid; gap: 20px; }
+.lab-head { display: flex; align-items: center; gap: 16px; }
+.lab-head nav { display: flex; gap: 4px; padding: 4px; border-radius: 16px; background: var(--surface); }
+.lab-head nav a { min-height: 40px; padding: 0 16px; display: flex; align-items: center; border-radius: 12px; color: var(--quiet); font-weight: 600; font-size: 15px; }
+.lab-head nav a[aria-current] { background: var(--fill); color: var(--ink); }
+.lab h2 { font-size: 20px; margin-top: 8px; }
+.lab .note { font-size: 15px; max-width: 72ch; margin-top: -8px; }
+.lab-top { display: flex; align-items: center; gap: 24px; flex-wrap: wrap; }
+.lab-top > div { flex: 1 1 260px; max-width: 46ch; }
+.lab-hero { font-size: clamp(72px, 14vw, 128px); line-height: .95; letter-spacing: -.05em; font-weight: 700; }
+.pulse { display: inline-block; width: 8px; height: 8px; margin-right: 4px; border-radius: 50%; background: var(--mark); animation: pulse 1.6s ease-in-out infinite; }
+@keyframes pulse { 50% { opacity: .25; } }
+
+.charts { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; }
+.chart { background: var(--surface); border-radius: 20px; padding: 16px; }
+.chart figcaption { display: flex; justify-content: space-between; font-size: 15px; color: var(--quiet); margin-bottom: 8px; }
+.chart figcaption strong { color: var(--ink); font-variant-numeric: tabular-nums; }
+.chart svg { display: block; width: 100%; touch-action: pan-y; }
+.chart text { fill: var(--quiet); font-size: 10.5px; letter-spacing: 0; }
+.chart .grid { stroke: rgb(255 255 255 / .09); }
+.chart .goal { stroke: var(--quiet); stroke-dasharray: 3 4; }
+.chart .cross { stroke: rgb(255 255 255 / .35); }
+.chart .line { fill: none; stroke: #3987e5; stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
+.chart .dot { fill: #3987e5; stroke: var(--surface); stroke-width: 2; }
+
+.scrub { display: flex; align-items: center; gap: 16px; font-variant-numeric: tabular-nums; }
+.scrub span { min-width: 104px; }
+.scrub input { flex: 1; accent-color: #3987e5; min-height: 44px; }
+
+.throws { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px 12px; }
+@media (max-width: 720px) { .throws { grid-template-columns: 1fr 1fr; } }
+.throw { position: relative; aspect-ratio: 1; border-radius: 16px; overflow: hidden; }
+.throw img { display: block; width: 100%; height: 100%; filter: brightness(.62); }
+.throw .glow { position: absolute; inset: 0; background: #6da7ec; mask-size: 800% 100%; mask-mode: luminance; }
+.throw i { position: absolute; border-radius: 50%; translate: -50% -50%; }
+.mark-true, .key-true { width: 18px; height: 18px; border: 2px solid #fff; box-shadow: 0 0 0 1px #000, inset 0 0 0 1px #000; }
+.mark-said, .key-said { width: 10px; height: 10px; background: #3987e5; box-shadow: 0 0 0 2px #000; transition: left .5s var(--out), top .5s var(--out); }
+.key-true, .key-said { display: inline-block; border-radius: 50%; vertical-align: -3px; margin-right: 4px; }
+.key-said { vertical-align: 0; margin-left: 12px; }
+.throws p { margin-top: 8px; font-weight: 600; }
+.throws .quiet, .lab-verdict p .quiet { font-weight: 400; }
+.lab-ok { color: var(--mark); }
+.lab-bad { color: var(--alert); }
+
+.lab details { color: var(--quiet); }
+.lab summary { min-height: 44px; display: flex; align-items: center; cursor: pointer; }
+.lab table { width: 100%; max-width: 560px; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+.lab th, .lab td { text-align: right; padding: 6px 8px; font-weight: 400; }
+
+.lab-verdict { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 12px 48px; min-height: 104px; }
+.lab-verdict > p { font-weight: 600; padding-bottom: 10px; }
+.lab-big { font-size: 72px; line-height: 1; letter-spacing: -.04em; font-weight: 700; }
+.lab-actions { display: flex; gap: 12px; max-width: 560px; }
+.lab-actions button { flex: 1; }
+.lab-pictures { display: grid; grid-template-columns: 4fr 3fr; gap: 12px; }
+.lab-pictures canvas { display: block; width: 100%; border-radius: 20px; background: var(--surface); }
+.lab-pictures figcaption { color: var(--quiet); font-size: 15px; margin-top: 8px; }
+@media (max-width: 720px) { .lab-pictures { grid-template-columns: 1fr; } }
+@media (prefers-reduced-motion: reduce) { .pulse { animation: none; } .mark-said { transition: none; } }
+
+/* The garage test, made for a phone next to the board. */
+.garage { max-width: 520px; gap: 14px; }
+.garage h1 { font-size: 22px; }
+.garage .viewfinder { margin-bottom: 0; }
+.garage .viewfinder video { max-height: 44dvh; }
+.garage .note { margin: 0; }
+.garage-slots { display: grid; grid-template-columns: repeat(auto-fit, minmax(88px, 1fr)); gap: 8px; }
+.garage-slots .garage-add { font-size: 15px; color: var(--quiet); }
+.garage-score { font-variant-numeric: tabular-nums; }
+.garage-score .quiet { display: block; font-size: 15px; }
+.garage-slots .slot { min-height: 56px; border-radius: 16px; background: var(--surface); font-weight: 600; }
