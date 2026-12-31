@@ -2,7 +2,7 @@
 
 O que mudou em cada versão, da mais recente para a mais antiga.
 
-## Por publicar
+## 0.1.3
 
 - Na imagem da câmara, cada dardo é marcado só com um anel, para se ver a ponta.
 
