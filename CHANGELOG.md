@@ -4,6 +4,9 @@ O que mudou em cada versão, da mais recente para a mais antiga.
 
 ## Por lançar
 
+- A câmara mostra quando está a ler, marca cada dardo no vídeo e diz se falta luz, distância ou ângulo.
+- Leitura de cada dardo mais de três vezes mais rápida.
+- Ensaio sem dardos: o telemóvel filma um alvo simulado no ecrã do portátil.
 - Abrir no telemóvel pela rede de casa, com `npm run telemovel`, e modo de teste na garagem que mede os acertos e guarda uma fotografia por dardo. Ensaiado com vídeo simulado, ainda não num telemóvel.
 - A câmara aguenta tremores, pouca luz, lâmpadas a piscar e empurrões no telemóvel. Só testado com vídeo simulado.
 - Câmara ligada ao jogo: encontra o alvo, mete os dardos e passa a vez quando são retirados. Os dardos duvidosos ficam assinalados. Só testada com vídeo simulado.

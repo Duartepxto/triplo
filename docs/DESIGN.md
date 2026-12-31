@@ -13,7 +13,7 @@ Limpo e direto. O número é o protagonista, e a cor só aparece quando quer diz
 - **Botões grandes,** para usar com uma mão e um dardo na outra.
 - **Tudo num ecrã.** Num telemóvel normal, o alvo, a pontuação, os dardos e todos os jogadores cabem sem scroll. O alvo ocupa a altura que sobra. Com mais de quatro jogadores, a classificação passa a duas colunas.
 - **O teclado é um editor.** Abre ao tocar num dardo. Sem câmara, pode ficar fixo com "Meter à mão".
-- **A câmara fala pouco.** Ligada, uma só linha diz o que se passa: à procura do alvo, à espera do dardo ou alguém à frente. Um dardo duvidoso fica com contorno vermelho e um "?", e toca-se nele para confirmar ou corrigir.
+- **A câmara fala pouco.** Ligada, uma só linha diz o que se passa: à procura do alvo, à espera do dardo ou alguém à frente. No painel, o contorno do alvo muda de cor: verde quando está pronta, branco enquanto lê e vermelho quando está tapado. Cada dardo fica marcado onde foi visto, e um conselho a amarelo diz o que melhorar: luz, distância ou ângulo. Todos os estados estão em `/#camara`, com `npm run dev`. Um dardo duvidoso fica com contorno vermelho e um "?", e toca-se nele para confirmar ou corrigir.
 
 ## Movimento
 

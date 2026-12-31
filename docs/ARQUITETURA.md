@@ -83,7 +83,7 @@ Prova a 28 de dezembro de 2026, com 24 vídeos simulados de duas rondas, que nã
 
 A versão anterior tinha 138 certos, 5 inventados e 46 retiradas nos mesmos vídeos, com uma contagem um pouco mais severa para os dardos vistos com atraso.
 
-Cada leitura demora cerca de 0,5 s com o computador livre e 1,7 s com ele ocupado. Falta medir num telemóvel e com um alvo verdadeiro.
+No navegador, com o portátil a desenhar o vídeo e a lê-lo, um dardo apareceu na pontuação 1,1 a 1,5 s depois de entrar no alvo. Falta medir num telemóvel e com um alvo verdadeiro.
 
 As mesmas 8 garagens novas, com duas rondas cada, em nove situações (28 de dezembro de 2026). As garagens não serviram para afinar, mas as situações sim: foi com elas que se descobriram os problemas.
 
@@ -124,7 +124,7 @@ Serve para encontrar erros e comparar versões. **Não prova que funciona no alv
 
 ## O modelo treinado
 
-Duas redes pequenas, com 330 mil pesos ao todo. As duas recebem o alvo já endireitado por `calibrate`: a fotografia de agora e o que mudou desde a anterior. A primeira olha para o alvo inteiro e diz mais ou menos onde está a ponta. A segunda olha para um quadrado de 77 mm à volta e diz o sítio exato. `src/vision/model.ts` corre-as no navegador, sem bibliotecas.
+Duas redes pequenas, com 330 mil pesos ao todo. As duas recebem o alvo já endireitado por `calibrate`: a fotografia de agora e o que mudou desde a anterior. A primeira olha para o alvo inteiro e diz mais ou menos onde está a ponta. A segunda olha para um quadrado de 77 mm à volta e diz o sítio exato. `src/vision/model.ts` corre-as no navegador, sem bibliotecas. A conta que leva quase todo o tempo está em WebAssembly (`src/vision/fast.ts`), que faz quatro somas de cada vez: passou de 0,44 s para 0,13 s por dardo no portátil, com as mesmas respostas. Num navegador sem isso, corre a versão simples.
 
 Treinou 25 minutos no processador do portátil, com 7200 lançamentos simulados. Para repetir:
 

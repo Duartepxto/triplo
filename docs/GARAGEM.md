@@ -2,6 +2,17 @@
 
 Serve para saber quantos dardos a câmara acerta no alvo verdadeiro e para guardar exemplos com que melhorar. Vinte rondas já dizem muito.
 
+## Antes, sem dardos
+
+Um alvo simulado no ecrã do portátil, filmado pelo telemóvel, já testa a câmara, a rede e a velocidade verdadeiras.
+
+1. Faz os passos 1 a 4 de "Preparar".
+2. No portátil, abre `https://localhost:5190/#ecra`, com o brilho no máximo.
+3. No telemóvel, em `#garagem`, toca em "Filmar o ensaio noutro ecrã" e aponta-o de frente para o alvo, bem preso.
+4. Quando disser "Alvo encontrado", toca em "Começar a atirar" no portátil. O que foi atirado aparece ao lado do alvo, para comparares.
+
+Se correr bem, o telemóvel serve. Não prova que acerta no alvo verdadeiro, porque o alvo e os dardos continuam a ser desenhados. Se correr mal, pode ser só do ecrã, que filmado cria riscas e reflexos.
+
 ## Preparar
 
 1. O computador e o telemóvel têm de estar na mesma rede Wi-Fi, com sinal ao pé do alvo.

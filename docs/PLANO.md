@@ -26,6 +26,7 @@ A câmara é o maior risco, mas precisa de testes ao pé do alvo. Enquanto não 
 - [x] Ligar a câmara ao jogo, com vídeo simulado
 - [x] Detetar cada dardo novo e perceber quando são retirados, no simulador
 - [x] Abrir no telemóvel, na rede de casa, em endereço seguro
+- [x] Estados da câmara, conselhos de posição e ensaio sem dardos
 - [ ] Experimentar com a câmara do portátil e do telemóvel, no alvo verdadeiro
 - [x] Corrigir um dardo à mão
 
