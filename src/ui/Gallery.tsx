@@ -1,12 +1,15 @@
 import { useEffect, useState } from 'react'
 import type { Dart, Multiplier } from '../game/dart'
 import type { Match, Mode } from '../game/match'
+import { Back } from './icons'
 import { Play } from './Play'
 
 const EXAMPLES: [string, Mode, string[]][] = [
   ['26', 501, ['20 5 1']],
   ['100', 501, ['T20 20 20']],
+  ['135', 501, ['T20 T20 15']],
   ['140', 501, ['T20 T20 20']],
+  ['177', 501, ['T20 T20 T19']],
   ['180', 501, ['T20 T20 T20']],
   ['Três iguais', 501, ['T19 T19 T19']],
   ['Shanghai', 501, ['20 D20 T20']],
@@ -45,6 +48,7 @@ export default function Gallery() {
   return (
     <>
       <Play key={run.n} match={match} onChange={null} />
+      <a className="glass round gallery-back" href="#" aria-label="Voltar" title="Voltar"><Back /></a>
       <nav className="gallery" aria-label="Animações">
         {EXAMPLES.map(([name], i) => (
           <button key={name} aria-pressed={i === run.i} onClick={() => setRun({ i, n: run.n + 1 })}>{name}</button>

@@ -23,7 +23,7 @@
   --bg: var(--flood); --surface: color-mix(in oklab, var(--flood), black 18%); --fill: color-mix(in oklab, var(--flood), black 34%); --raised: var(--flood);
   --quiet: #ffffff; --mark: #ffffff;
 }
-:root:is([data-moment='ton'], [data-moment='horse']) {
+:root:is([data-moment='ton'], [data-moment='ton20'], [data-moment='horse']) {
   --ink: #17130a; --quiet: #17130a; --mark: #17130a;
   --surface: color-mix(in oklab, var(--flood), black 8%); --fill: color-mix(in oklab, var(--flood), black 16%);
 }
@@ -66,6 +66,8 @@ h1, h2 { font-weight: 600; letter-spacing: -0.02em; }
 .setup, .empty { width: min(100%, 460px); margin: 0 auto; padding: max(40px, env(safe-area-inset-top)) 20px max(24px, env(safe-area-inset-bottom)); min-height: 100dvh; }
 .setup { display: flex; flex-direction: column; gap: 20px; }
 .options { display: grid; gap: 4px; }
+.extras { display: flex; justify-content: space-evenly; }
+.gallery-back { position: fixed; z-index: 3; top: max(10px, env(safe-area-inset-top)); left: max(16px, calc(50% - 244px)); }
 .setup h1, .empty h1 { font-size: 34px; line-height: 1.1; letter-spacing: -0.035em; }
 .setup h2 { font-size: 17px; margin-bottom: 12px; }
 .setup > .primary { flex: none; }

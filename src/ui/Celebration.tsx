@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type CSSProperties } from 'react'
-import { momentOf, type Moment, type MomentKind } from '../game/moments'
-import type { Config, Table } from '../game/match'
+import { celebrate, type MomentKind, type Shown } from '../game/moments'
+import type { Match } from '../game/match'
 
 /** The colour that floods the interface, and for how long. The common ones are short. */
 const LOOK: Record<MomentKind, { flood: string; ms: number; parts: number }> = {
@@ -8,38 +8,38 @@ const LOOK: Record<MomentKind, { flood: string; ms: number; parts: number }> = {
   fish: { flood: '#0a4f9e', ms: 4600, parts: 3 },
   finish: { flood: '#00685c', ms: 3600, parts: 3 },
   win: { flood: '#07703f', ms: 3000, parts: 1 },
-  maximum: { flood: '#c4221a', ms: 3200, parts: 3 },
+  maximum: { flood: '#c4221a', ms: 4800, parts: 40 },
   hattrick: { flood: '#111112', ms: 3000, parts: 4 },
   shanghai: { flood: '#9c3b0c', ms: 3000, parts: 3 },
   horse: { flood: '#f2f2f4', ms: 3000, parts: 3 },
   bed: { flood: '#4a2fa8', ms: 2600, parts: 3 },
-  ton40: { flood: '#a84e00', ms: 2200, parts: 1 },
-  ton: { flood: '#e8d5a9', ms: 1700, parts: 1 },
+  ton60: { flood: '#9c1c52', ms: 3000, parts: 3 },
+  ton40: { flood: '#a84e00', ms: 2600, parts: 22 },
+  ton20: { flood: '#f2b51d', ms: 2100, parts: 6 },
+  ton: { flood: '#e8d5a9', ms: 1800, parts: 4 },
   breakfast: { flood: '#000000', ms: 2200, parts: 1 },
 }
 
-/** Only for a dart that has just been thrown: corrections and reloads stay quiet. */
-export function useMoment(t: Table, config: Config): Moment | null {
-  const [moment, setMoment] = useState<Moment | null>(null)
-  const count = t.players.reduce((n, p) => n + p.visits.reduce((m, v) => m + v.darts.length, 0), 0)
-  const before = useRef(count)
-  const found = momentOf(t, config)
-  const key = found ? `${found.kind} ${found.big}` : ''
-  const latest = useRef(found)
-  latest.current = found
+/** Only for darts that have just been thrown: corrections and reloads stay quiet. */
+export function useMoment(match: Match): Shown | null {
+  const [shown, setShown] = useState<Shown | null>(null)
+  const before = useRef(match.visits)
+  const timer = useRef(0)
 
   useEffect(() => {
-    const thrown = count === before.current + 1
-    before.current = count
-    const now = thrown ? latest.current : null
-    setMoment(now)
+    const now = celebrate(before.current, match)
+    before.current = match.visits
+    if (now === 'keep') return
+    clearTimeout(timer.current)
+    setShown(now)
     if (!now) return
-    if (now.kind !== 'breakfast') navigator.vibrate?.(now.kind === 'ton' ? 40 : [40, 60, 40, 60, 120])
-    const timer = setTimeout(() => setMoment(null), LOOK[now.kind].ms)
-    return () => clearTimeout(timer)
-  }, [count, key])
+    const { kind } = now.moment
+    if (kind !== 'breakfast') navigator.vibrate?.(kind === 'ton' ? 40 : kind === 'maximum' ? [70, 280, 70, 280, 70, 280, 400] : [40, 60, 40, 60, 120])
+    timer.current = window.setTimeout(() => setShown(null), LOOK[kind].ms)
+  }, [match])
+  useEffect(() => () => clearTimeout(timer.current), [])
 
-  const kind = moment?.kind
+  const kind = shown?.moment.kind
   useEffect(() => {
     if (!kind) return
     const root = document.documentElement
@@ -54,15 +54,15 @@ export function useMoment(t: Table, config: Config): Moment | null {
       if (bar) bar.content = '#000000'
     }
   }, [kind])
-  return moment
+  return shown
 }
 
-/** Moving shapes behind the score. How each one looks is in celebration.css. */
+/** Moving shapes behind the score. `--x` and `--y` scatter them, always in the same way. How each one looks is in celebration.css. */
 export function Celebration({ kind }: { kind: MomentKind }) {
   return (
     <>
       <div className="show" data-kind={kind} aria-hidden="true">
-        {Array.from({ length: LOOK[kind].parts }, (_, i) => <i key={i} style={{ '--i': i } as CSSProperties} />)}
+        {Array.from({ length: LOOK[kind].parts }, (_, i) => <i key={i} style={{ '--i': i, '--x': (i * 37 % 100) / 100, '--y': (i * 61 % 100) / 100 } as CSSProperties} />)}
       </div>
       {kind === 'fish' && (
         <svg className="fish" viewBox="0 0 120 60" aria-hidden="true">
