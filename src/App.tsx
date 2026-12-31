@@ -4,8 +4,8 @@ import { useMatches } from './store'
 import { Play } from './ui/Play'
 import { Setup } from './ui/Setup'
 
-/** Every animation, one button each. Only while developing. */
-const Gallery = import.meta.env.DEV ? lazy(() => import('./ui/Gallery')) : null
+/** Every animation, one button each. */
+const Gallery = lazy(() => import('./ui/Gallery'))
 /** Watching the model learn, and trying it. Also only while developing. */
 const Training = import.meta.env.DEV ? lazy(() => import('./lab/Training')) : null
 const Reaction = import.meta.env.DEV ? lazy(() => import('./lab/Reaction')) : null
@@ -32,7 +32,7 @@ export function App() {
   // Out of the match, the camera goes off too.
   useEffect(() => { if (!match) stop() }, [match, stop])
 
-  if (Gallery && hash === '#animacoes') return <Suspense><Gallery /></Suspense>
+  if (hash === '#animacoes') return <Suspense><Gallery /></Suspense>
   if (Training && hash === '#treino') return <Suspense><Training /></Suspense>
   if (Reaction && hash === '#modelo') return <Suspense><Reaction /></Suspense>
   if (hash === '#visao') return <Suspense><Vision /></Suspense>

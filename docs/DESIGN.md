@@ -19,14 +19,16 @@ Limpo e direto. O número é o protagonista, e a cor só aparece quando quer diz
 
 O número desce até à nova pontuação, abana quando alguém rebenta, e no cricket as marcas desenham-se como a giz.
 
-As jogadas grandes mudam a cor de toda a interface, cada uma com a sua animação. As mais comuns são as mais curtas.
+As jogadas grandes mudam a cor de toda a interface, cada uma com a sua animação. As mais comuns são as mais curtas, e cada degrau de pontos é mais forte do que o anterior.
 
 | Jogada | O que é | Animação |
 | --- | --- | --- |
 | Pequeno-almoço | 20, 5 e 1 simples, 26 pontos | Um ovo estrelado espreita no canto |
-| Mais de cem | 100 a 139 | Um anel na cor do sisal |
-| Que ronda | 140 a 179 | Calor a subir, em laranja |
-| Máximo | 180 | Três feixes vermelhos, um por triplo 20 |
+| Mais de cem | 100 a 119 | Os anéis do alvo a abrir, na cor do sisal |
+| Grande ronda | 120 a 139 | Degraus a subir, em amarelo |
+| Que ronda | 140 a 159 | Calor a subir com faíscas, em laranja |
+| Quase o máximo | 160 a 179 | Os feixes do 180, mas o último fica curto, em magenta |
+| Máximo | 180 | Três feixes vermelhos que batem à vez, um clarão, as fatias a rodar e confetes |
 | Três no mesmo sítio | O mesmo duplo ou triplo três vezes | Três camadas que caem, em roxo |
 | Hat-trick | Três dardos no centro | O centro do alvo a crescer |
 | Shanghai | Simples, duplo e triplo do mesmo número | Três anéis que se acendem |
@@ -38,4 +40,4 @@ As jogadas grandes mudam a cor de toda a interface, cada uma com a sua animaçã
 
 Só festeja um dardo acabado de lançar. Corrigir, anular ou recarregar não repete a festa. Com o movimento reduzido no aparelho, ficam só as mudanças de cor.
 
-Para as ver todas, corre `npm run dev` e abre `/#animacoes`.
+Para as ver todas, toca em "Ver animações" no ecrã inicial.

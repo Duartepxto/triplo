@@ -4,6 +4,8 @@ O que mudou em cada versão, da mais recente para a mais antiga.
 
 ## 0.1.1
 
+- As animações podem ver-se todas na aplicação, a partir do ecrã inicial.
+- Animações por degraus: 100, 120, 140, 160 e 180, cada uma mais forte do que a anterior. O 180 é agora a maior das rondas.
 - Corrigido: a animação de uma grande jogada não aparecia quando a câmara entregava dois dardos de seguida, e parava se os dardos fossem logo tirados.
 - Nos jogos de 301 a 901, o ecrã diz que o número grande são os pontos por fazer e quantos fizeste na ronda.
 

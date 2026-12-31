@@ -88,7 +88,10 @@ export function Setup({ history, onForget, onStart }: {
         Começar
       </button>
       {/* Only what the camera sees, with no score to go bust. While developing, it also keeps count. */}
-      <a className="text-button wide" href={import.meta.env.DEV ? '#garagem' : '#visao'}>Testar só a câmara</a>
+      <nav className="extras">
+        <a className="text-button" href={import.meta.env.DEV ? '#garagem' : '#visao'}>Testar só a câmara</a>
+        <a className="text-button" href="#animacoes">Ver animações</a>
+      </nav>
 
       {history.length > 0 && (
         <section>

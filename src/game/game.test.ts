@@ -134,6 +134,9 @@ describe('big throws', () => {
     expect(kind(501, 'T20 T20 T20')).toBe('maximum')
     expect(kind(501, 'T20 T20 20')).toBe('ton40')
     expect(kind(501, 'T20 20 20')).toBe('ton')
+    // The first and the last of each step.
+    expect(['T20 20 19', 'T20 T20 -', 'T20 19 D20', 'T20 T19 2', 'T20 T20 19', 'T20 T20 D10', 'T20 T20 13', 'T20 T20 D19', 'T20 T20 D20', 'T20 T20 T19'].map((v) => kind(501, v)))
+      .toEqual([undefined, undefined, 'ton', 'ton', 'ton20', 'ton40', 'ton20', 'ton40', 'ton60', 'ton60'])
     expect(kind(501, 'T19 T19 T19')).toBe('bed')
     expect(kind(501, '20 T20 D20')).toBe('shanghai')
     expect(kind(501, 'Bull 25 25')).toBe('hattrick')
@@ -155,13 +158,13 @@ describe('when to celebrate', () => {
   const before = throwDart(throwDart(start(501), d('T20')), d('T20'))
   const full = throwDart(before, d('15'))
   it('celebrates the dart that ends the visit', () => {
-    expect(celebrate(before.visits, full)).toMatchObject({ moment: { kind: 'ton', big: 135 }, player: 0 })
+    expect(celebrate(before.visits, full)).toMatchObject({ moment: { kind: 'ton20', big: 135 }, player: 0 })
     expect(celebrate(start(501).visits, before)).toBe(null)
     expect(celebrate(before.visits, throwDart(before, MISS))).toBe(null)
   })
   it('does so when the camera gives several darts at once, or the last one and the empty board', () => {
     const one = throwDart(start(501), d('T20'))
-    expect(celebrate(one.visits, full)).toMatchObject({ moment: { kind: 'ton' }, player: 0 })
+    expect(celebrate(one.visits, full)).toMatchObject({ moment: { kind: 'ton20' }, player: 0 })
     expect(celebrate(before.visits, takeDarts(full))).toMatchObject({ moment: { big: 135 }, player: 0 })
   })
   it('goes on when only the turn was passed, and stops on a correction', () => {
