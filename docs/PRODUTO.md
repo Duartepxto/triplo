@@ -7,7 +7,7 @@ Para mim e para os meus amigos, quando jogamos em casa num alvo normal, que não
 ## Como se usa
 
 1. Aponto uma câmara ao alvo: uma ligada ao portátil ou a do telemóvel.
-2. Crio o jogo, escolho 301, 501, 701, 901 ou cricket e junto os jogadores.
+2. Crio o jogo, escolho 301, 501, 701, 901 ou cricket, digo se há limite de rondas e junto os jogadores.
 3. Os amigos abrem o jogo no telemóvel deles.
 4. Cada dardo aparece assim que é detetado: 20, 4, triplo 20. O marcador atualiza-se em cima.
 5. Nos jogos de 301 a 901, quando dá para fechar, o ecrã mostra com que dardos.
@@ -29,6 +29,7 @@ Para mim e para os meus amigos, quando jogamos em casa num alvo normal, que não
 | Só quem gere o jogo altera a pontuação | Evita enganos e batota |
 | Todos os dardos se podem corrigir à mão | A câmara vai falhar às vezes, e o jogo não pode parar |
 | Não gravar vídeo | A câmara serve só para ler o dardo. Fica o resultado, não as imagens |
+| O limite de rondas é opcional. No fim ganha quem estiver à frente, e um empate dá mais uma ronda | Os jogos não se arrastam e há sempre um vencedor |
 | Guardar cada dardo, e não só o total | É o que permite rever rondas e fazer estatísticas |
 
 ## O que não é

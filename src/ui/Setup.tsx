@@ -4,6 +4,7 @@ import { MatchRounds, Numbers } from './Rounds'
 import { Sheet } from './Sheet'
 
 const MAX = 8
+const LONGEST = 50
 const day = new Intl.DateTimeFormat('pt-PT', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })
 const title = (m: Match) => (m.config.mode === 'cricket' ? 'Cricket' : String(m.config.mode))
 const winnerOf = (m: Match) => m.config.players[table(m).winner ?? -1] ?? ''
@@ -14,6 +15,7 @@ export function Setup({ history, onForget, onStart }: {
   const [past, setPast] = useState<Match | null>(null)
   const [mode, setMode] = useState<Mode>(501)
   const [doubleOut, setDoubleOut] = useState(true)
+  const [rounds, setRounds] = useState<number | null>(null)
   const [players, setPlayers] = useState<string[]>([])
   const [name, setName] = useState('')
 
@@ -38,14 +40,26 @@ export function Setup({ history, onForget, onStart }: {
         ))}
       </div>
 
-      {mode === 'cricket' ? (
-        <p className="note">Fecha do 15 ao 20 e o centro, com três marcas em cada.</p>
-      ) : (
+      <div className="options">
+        {mode === 'cricket' ? (
+          <p className="note">Fecha do 15 ao 20 e o centro, com três marcas em cada.</p>
+        ) : (
+          <label className="row">
+            <span>Fechar com um duplo</span>
+            <input type="checkbox" role="switch" checked={doubleOut} onChange={(e) => setDoubleOut(e.target.checked)} />
+          </label>
+        )}
         <label className="row">
-          <span>Fechar com um duplo</span>
-          <input type="checkbox" role="switch" checked={doubleOut} onChange={(e) => setDoubleOut(e.target.checked)} />
+          <span>Rondas</span>
+          <select value={rounds ?? ''} onChange={(e) => setRounds(Number(e.target.value) || null)}>
+            <option value="">Sem limite</option>
+            {Array.from({ length: LONGEST }, (_, i) => <option key={i} value={i + 1}>{i + 1}</option>)}
+          </select>
         </label>
-      )}
+        {rounds !== null && (
+          <p className="note">No fim ganha quem tiver {mode === 'cricket' ? 'mais pontos' : 'menos pontos por fazer'}. Com empate joga-se mais uma.</p>
+        )}
+      </div>
 
       <section>
         <h2>Jogadores</h2>
@@ -70,7 +84,7 @@ export function Setup({ history, onForget, onStart }: {
         {typed && taken && <p className="note" role="status">Já há um jogador com esse nome.</p>}
       </section>
 
-      <button className="primary" disabled={everyone.length === 0} onClick={() => onStart(newMatch({ mode, doubleOut, players: everyone }))}>
+      <button className="primary" disabled={everyone.length === 0} onClick={() => onStart(newMatch({ mode, doubleOut, rounds, players: everyone }))}>
         Começar
       </button>
       {/* While developing: only what the camera sees, with no score to go bust. */}

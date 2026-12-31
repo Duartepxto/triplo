@@ -67,7 +67,9 @@ export function Play({ match, onChange, camera = null }: { match: Match; onChang
   if (!player || !following) return null
 
   // A big throw or a win always belongs to whoever threw it.
-  const large = (!moment && winner === null && t.players.find((p) => p.name === focus)) || player
+  const large = (winner === null ? !moment && t.players.find((p) => p.name === focus) : t.players[winner]) || player
+  const round = Math.floor(current.index / t.players.length) + 1
+  const { rounds } = match.config
 
   const rematch = () => {
     const [first, ...rest] = names
@@ -95,7 +97,7 @@ export function Play({ match, onChange, camera = null }: { match: Match; onChang
             <button className="glass round" disabled={match.visits.length === 1 && current.darts.length === 0}
               aria-label={back} title={back} onClick={() => onChange(undo(match))}><Back /></button>
           )}
-          <span className="game">{cricket ? 'Cricket' : mode}<small>Ronda {Math.floor(current.index / t.players.length) + 1}</small></span>
+          <span className="game">{cricket ? 'Cricket' : mode}<small>{rounds && round > rounds ? 'Desempate' : `Ronda ${round}${rounds ? `/${rounds}` : ''}`}</small></span>
           <nav className="glass">
             <button aria-label="Rondas do jogo" title="Rondas do jogo" onClick={() => setOpen({ kind: 'rounds' })}><History /></button>
             {onChange && (
@@ -112,7 +114,7 @@ export function Play({ match, onChange, camera = null }: { match: Match; onChang
 
         <section className="turn">
           <Hero name={large.name} score={large.score} thrower={large === player ? null : player.name}
-            onName={names.length > 1 ? () => setOpen({ kind: 'focus' }) : null} visit={current} won={winner !== null} canFinish={route !== null} moment={moment} cricket={cricket} />
+            onName={names.length > 1 ? () => setOpen({ kind: 'focus' }) : null} visit={current} ended={winner === null ? null : names.length > 1 || current.won ? 'Ganhou' : 'Fim das rondas'} canFinish={route !== null} moment={moment} cricket={cricket} />
 
           <div className="slots">
             {[0, 1, 2].map((i) => {
@@ -209,16 +211,16 @@ export function Play({ match, onChange, camera = null }: { match: Match; onChang
   )
 }
 
-function Hero({ name, score, thrower, onName, visit, won, canFinish, moment, cricket }: {
-  name: string; score: number; thrower: string | null; onName: (() => void) | null; visit: Visit; won: boolean; canFinish: boolean; moment: Moment | null; cricket: boolean
+function Hero({ name, score, thrower, onName, visit, ended, canFinish, moment, cricket }: {
+  name: string; score: number; thrower: string | null; onName: (() => void) | null; visit: Visit; ended: string | null; canFinish: boolean; moment: Moment | null; cricket: boolean
 }) {
   const rolling = useRolling(score)
   const thrown = visit.darts.length > 0
-  const status = won ? 'Ganhou'
+  const status = ended ? ended
     : thrower ? `${thrower}: ${thrown ? summary(visit, cricket) : 'a jogar'}`
     : thrown ? summary(visit, cricket) : canFinish ? '' : 'A jogar'
   return (
-    <div className="hero" data-bust={visit.bust || undefined}>
+    <div className="hero" data-bust={(visit.bust && !ended) || undefined}>
       <h1>{onName ? <button onClick={onName} aria-label={`${name}. Escolher quem aparece em grande`}><span>{name}</span><Chevron /></button> : name}</h1>
       <p className="score" key={moment?.kind ?? `score-${name}-${visit.bust}`} data-moment-score={moment ? true : undefined}>{moment ? moment.big : rolling}</p>
       <p className="status" aria-live="polite">

@@ -92,6 +92,37 @@ describe('cricket', () => {
   })
 })
 
+describe('a limit of rounds', () => {
+  const limited = (mode: Mode, rounds: number, players = ['A', 'B']) => newMatch({ mode, doubleOut: true, players, rounds })
+  it('ends after the last player of the last round, for whoever has less to go', () => {
+    const m = play(limited(501, 2), '20 20 20', 'T20 - -', 'T20 20 20')
+    expect(table(m).winner).toBe(null)
+    const end = play(m, '1 1 1')
+    expect(table(end).winner).toBe(0)
+    expect(momentOf(table(end), end.config)).toMatchObject({ kind: 'win', big: 341 })
+    expect(nextPlayer(end)).toBe(end)
+    expect(table(undo(end)).winner).toBe(null)
+  })
+  it('plays another round while it is level', () => {
+    const m = play(limited(501, 1), '20 20 20', 'T20 - -')
+    expect([table(m).winner, m.visits.length]).toEqual([null, 3])
+    expect(table(play(m, '1 1 1', '5 - -')).winner).toBe(1)
+  })
+  it('goes by points and then by marks in cricket', () => {
+    expect(table(play(limited('cricket', 1), 'T20 20 -', 'T19 T18 T17')).winner).toBe(0)
+    expect(table(play(limited('cricket', 1), 'T20 - -', 'T19 18 -')).winner).toBe(1)
+  })
+  it('still ends when someone closes first, and has no limit unless asked', () => {
+    expect(table(play(limited(301, 9), 'T20 T20 T20', '- - -', 'T20 T7 D20')).winner).toBe(0)
+    expect(table(play(start(501), '1 - -', '- - -')).winner).toBe(null)
+  })
+  it('ends for one player too, and a last bust counts', () => {
+    const m = play(limited(301, 2, ['A']), 'T20 T20 T20', 'T20 T20 T20')
+    expect(table(m)).toMatchObject({ winner: 0, players: [{ score: 121 }] })
+    expect(momentOf(table(m), m.config)?.title).toBe('Fim das rondas')
+  })
+})
+
 describe('big throws', () => {
   // The last visit is thrown but not passed on, as when the darts are still in the board.
   const kind = (mode: Mode, ...visits: string[]) => {

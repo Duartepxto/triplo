@@ -64,7 +64,8 @@ h1, h2 { font-weight: 600; letter-spacing: -0.02em; }
 
 /* New match */
 .setup, .empty { width: min(100%, 460px); margin: 0 auto; padding: max(40px, env(safe-area-inset-top)) 20px max(24px, env(safe-area-inset-bottom)); min-height: 100dvh; }
-.setup { display: flex; flex-direction: column; gap: 24px; }
+.setup { display: flex; flex-direction: column; gap: 20px; }
+.options { display: grid; gap: 4px; }
 .setup h1, .empty h1 { font-size: 34px; line-height: 1.1; letter-spacing: -0.035em; }
 .setup h2 { font-size: 17px; margin-bottom: 12px; }
 .setup > .primary { flex: none; }
@@ -75,6 +76,9 @@ h1, h2 { font-weight: 600; letter-spacing: -0.02em; }
 .modes button:last-child { grid-column: 1 / -1; min-height: 56px; }
 .modes [aria-pressed='true'] { background: var(--ink); color: var(--bg); }
 .row { display: flex; align-items: center; justify-content: space-between; min-height: 44px; }
+select { appearance: none; min-height: 44px; border: 0; border-radius: 14px; padding: 0 38px 0 16px; color: var(--ink); font: inherit; font-weight: 500; text-align: right; cursor: pointer;
+  background: var(--surface) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23999' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") right 12px center / 18px no-repeat; }
+select option { background: #1c1c1e; color: #fff; }
 [role='switch'] { appearance: none; width: 52px; height: 32px; border-radius: 16px; background: var(--fill); position: relative; cursor: pointer; transition: background .2s; }
 [role='switch']::after { content: ''; position: absolute; inset: 3px auto 3px 3px; width: 26px; border-radius: 50%; background: #fff; transition: translate .25s var(--out); }
 [role='switch']:checked { background: var(--green); }
@@ -94,7 +98,7 @@ h1, h2 { font-weight: 600; letter-spacing: -0.02em; }
 .top { position: sticky; top: max(8px, env(safe-area-inset-top)); z-index: 2; display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; min-height: 52px; }
 .game { grid-column: 2; font-weight: 600; }
 /* With three buttons on the right the name of the game sits by the arrow. */
-.top:has(> .round) { grid-template-columns: auto 1fr auto; column-gap: 14px; }
+.top:has(> .round) { grid-template-columns: auto 1fr auto; column-gap: 8px; }
 .top .round { justify-self: start; }
 .top nav, .top .quiet { grid-column: 3; justify-self: end; }
 .top nav { display: flex; }
@@ -201,7 +205,7 @@ h1, h2 { font-weight: 600; letter-spacing: -0.02em; }
 .play:is([data-pad], [data-cricket]) .status { justify-content: start; }
 .play:is([data-pad], [data-cricket]) .score { font-size: 56px; grid-area: 1 / 2 / 3 / 3; }
 
-.game small { display: block; font-size: 14px; font-weight: 500; line-height: 1.2; color: var(--quiet); white-space: nowrap; font-variant-numeric: tabular-nums; }
+.game small { display: block; font-size: 13px; font-weight: 500; line-height: 1.2; color: var(--quiet); white-space: nowrap; font-variant-numeric: tabular-nums; }
 
 /* Camera */
 .top nav [data-on] { color: var(--mark); }

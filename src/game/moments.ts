@@ -17,6 +17,10 @@ const same = (darts: Dart[]) => darts.every((d) => d.n === darts[0]?.n && d.mult
 /** The throw worth celebrating in the visit that has just ended, rarest first. */
 export function momentOf(t: Table, { mode, doubleOut }: Config): Moment | null {
   const v = t.current
+  // The rounds ran out, so the winner may not be who threw last.
+  if (t.winner !== null && !v.won) {
+    return { kind: 'win', big: t.players[t.winner]?.score ?? 0, title: t.players.length > 1 ? 'Ganhou' : 'Fim das rondas' }
+  }
   if (!v.over || v.bust) return null
   const { darts, points } = v
   const cricket = mode === 'cricket'

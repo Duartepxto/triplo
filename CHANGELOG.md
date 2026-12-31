@@ -4,6 +4,7 @@ O que mudou em cada versão, da mais recente para a mais antiga.
 
 ## Por lançar
 
+- Ao criar o jogo dá para escolher um limite de rondas, de 1 a 50.
 - O número da ronda aparece no topo do jogo.
 - Corrigido: no cricket a jogar sozinho, um número fechado não dava pontos.
 - A câmara mostra quando está a ler, marca cada dardo no vídeo e diz se falta luz, distância ou ângulo.

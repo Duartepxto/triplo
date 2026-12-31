@@ -9,6 +9,8 @@ export interface Config {
   mode: Mode
   doubleOut: boolean
   players: string[]
+  /** The match ends after this many rounds, even if nobody closed. Without it there is no limit. */
+  rounds?: number | null
 }
 
 /** Only what was thrown is kept. Every score is worked out from it, so any dart can be corrected. */
@@ -98,6 +100,14 @@ function playCricket(players: Player[], player: Player, visit: Visit, thrown: Da
   }
 }
 
+/** Who is ahead when the rounds run out, or null when it is level and another round is needed. */
+function ahead(players: Player[], mode: Mode): number | null {
+  const marks = (p: Player) => Object.values(p.marks).reduce((a, b) => a + b, 0)
+  const worth = players.map((p) => (mode === 'cricket' ? p.score * 100 + marks(p) : -p.score))
+  const best = Math.max(...worth)
+  return worth.filter((w) => w === best).length === 1 ? worth.indexOf(best) : null
+}
+
 export function table({ config, visits }: Match): Table {
   const { mode, doubleOut } = config
   const players = config.players.map<Player>((name) => ({
@@ -108,6 +118,7 @@ export function table({ config, visits }: Match): Table {
   }))
 
   let current: Visit | undefined
+  let winner: number | null = null
   for (const [index, thrown] of visits.entries()) {
     const seat = index % players.length
     const player = players[seat]
@@ -118,7 +129,11 @@ export function table({ config, visits }: Match): Table {
     current.over = current.won || current.bust || current.darts.length === 3
     current.score = player.score
     player.visits.push(current)
-    if (current.won) break
+    if (current.won) winner = seat
+    else if (config.rounds && current.over && seat === players.length - 1 && index + 1 >= config.rounds * players.length) {
+      winner = ahead(players, mode)
+    }
+    if (winner !== null) break
   }
   if (!current) throw new Error('A match needs at least one player and one visit')
 
@@ -126,7 +141,7 @@ export function table({ config, visits }: Match): Table {
   return {
     players,
     current,
-    winner: current.won ? current.player : null,
+    winner,
     route: mode === 'cricket' || current.over ? null : checkout(left, 3 - current.darts.length, doubleOut),
   }
 }
@@ -137,8 +152,8 @@ export function throwDart(match: Match, dart: Dart): Match {
 }
 
 export function nextPlayer(match: Match): Match {
-  const { current } = table(match)
-  return current.over && !current.won ? { ...match, visits: [...match.visits, []] } : match
+  const { current, winner } = table(match)
+  return current.over && winner === null ? { ...match, visits: [...match.visits, []] } : match
 }
 
 /**
