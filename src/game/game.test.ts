@@ -1,0 +1,154 @@
+import { describe, expect, it } from 'vitest'
+import { checkout } from './checkout'
+import { label, MISS, value, type Dart, type Multiplier } from './dart'
+import { momentOf } from './moments'
+import { correct, isMaximum, newMatch, nextPlayer, stats, table, throwDart, undo, type Match, type Mode, takeDarts } from './match'
+
+const d = (s: string): Dart => {
+  if (s === '-') return MISS
+  if (s === 'Bull') return { n: 25, mult: 2 }
+  const mult: Multiplier = s[0] === 'T' ? 3 : s[0] === 'D' ? 2 : 1
+  return { n: Number(s.replace(/^[TD]/, '')), mult }
+}
+const start = (mode: Mode, players = ['A', 'B'], doubleOut = true) => newMatch({ mode, players, doubleOut })
+const play = (m: Match, ...visits: string[]) =>
+  visits.reduce((acc, v) => {
+    const thrown = v.split(' ').reduce((x, s) => throwDart(x, d(s)), acc)
+    return nextPlayer(thrown)
+  }, m)
+const route = (left: number, darts = 3, double = true) => checkout(left, darts, double)?.map(label).join(' ')
+
+describe('301 to 901', () => {
+  it('counts down and changes player', () => {
+    const t = table(play(start(501), 'T20 T20 T20'))
+    expect(t.players[0]?.score).toBe(321)
+    expect(t.current.player).toBe(1)
+    expect(isMaximum(t.players[0]!.visits[0]!)).toBe(true)
+  })
+  it('gives the score back on a bust', () => {
+    for (const last of ['T20', '20', '19']) {
+      // 301 - 180 - 60 - 41 = 20 left for A
+      const m = play(start(301), 'T20 T20 T20', '- - -', 'T20 1 D20', '- - -', last === '19' ? '19' : last)
+      const v = table(m).players[0]!.visits.at(-1)!
+      expect([v.bust, v.points, table(m).players[0]!.score]).toEqual([true, 0, 20])
+    }
+  })
+  it('needs a double to finish, unless told otherwise', () => {
+    const before = ['T20 T20 T20', '- - -', 'T20 1 D20', '- - -'] as const
+    expect(table(play(start(301), ...before, 'D10')).winner).toBe(0)
+    expect(table(play(start(301, ['A', 'B'], false), ...before, '20')).winner).toBe(0)
+  })
+})
+
+describe('checkouts', () => {
+  it('knows the usual ones', () => {
+    expect(route(170)).toBe('T20 T20 Bull')
+    expect(route(167)).toBe('T20 T19 Bull')
+    expect(route(100)).toBe('T20 D20')
+    expect(route(60)).toBe('20 D20')
+    expect(route(40)).toBe('D20')
+    expect(route(50, 1)).toBe('Bull')
+    expect(route(20, 1, false)).toBe('20')
+  })
+  it('covers exactly the scores that can be finished, and adds up', () => {
+    const none = []
+    for (let left = 2; left <= 180; left++) {
+      const r = checkout(left, 3, true)
+      if (!r) none.push(left)
+      else {
+        expect(r.reduce((n, x) => n + value(x), 0)).toBe(left)
+        expect(r.at(-1)?.mult).toBe(2)
+      }
+    }
+    expect(none).toEqual([159, 162, 163, 165, 166, 168, 169, 171, 172, 173, 174, 175, 176, 177, 178, 179, 180])
+  })
+})
+
+describe('cricket', () => {
+  it('closes with three marks and scores while the other is open', () => {
+    const t = table(play(start('cricket'), 'T20 20 5'))
+    expect([t.players[0]?.marks[20], t.players[0]?.score]).toEqual([3, 20])
+  })
+  it('stops scoring when everyone has closed', () => {
+    expect(table(play(start('cricket'), 'T20 - -', 'T20 - -', 'T20 - -')).players[0]?.score).toBe(0)
+  })
+  it('is won with everything closed and no fewer points', () => {
+    const rest = ['T20 T19 T18', '- - -', 'T17 T16 T15', '- - -', 'Bull 25'] as const
+    expect(table(play(start('cricket'), ...rest)).winner).toBe(0)
+    const behind = play(start('cricket'), '- - -', 'T20 T20 -', ...rest)
+    expect(table(behind).winner).toBe(null)
+  })
+})
+
+describe('big throws', () => {
+  // The last visit is thrown but not passed on, as when the darts are still in the board.
+  const kind = (mode: Mode, ...visits: string[]) => {
+    const before = play(start(mode, ['A']), ...visits.slice(0, -1))
+    const m = visits.at(-1)!.split(' ').reduce((x, s) => throwDart(x, d(s)), before)
+    return momentOf(table(m), m.config)?.kind
+  }
+  it('tells them apart', () => {
+    expect(kind(501, 'T20 T20 T20')).toBe('maximum')
+    expect(kind(501, 'T20 T20 20')).toBe('ton40')
+    expect(kind(501, 'T20 20 20')).toBe('ton')
+    expect(kind(501, 'T19 T19 T19')).toBe('bed')
+    expect(kind(501, '20 T20 D20')).toBe('shanghai')
+    expect(kind(501, 'Bull 25 25')).toBe('hattrick')
+    expect(kind(501, '20 1 5')).toBe('breakfast')
+    expect(kind(501, '20 1 -')).toBe(undefined)
+    expect(kind(501, 'T20 T20')).toBe(undefined)
+    expect(kind('cricket', 'T20 T19 T18')).toBe('horse')
+    expect(kind('cricket', 'T20 T19 T14')).toBe(undefined)
+  })
+  it('tells finishes apart', () => {
+    expect(kind(501, 'T20 T20 T20', 'T20 T20 T20', 'T20 T19 D12')).toBe('nine')
+    expect(kind(501, 'T20 T20 T20', '20 20 20', 'T17 20 20', 'T20 T20 Bull')).toBe('fish')
+    expect(kind(301, 'T20 T20 T20', 'T20 T7 D20')).toBe('finish')
+    expect(kind(301, 'T20 T20 T20', 'T20 1 D20', 'D10')).toBe('win')
+  })
+})
+
+describe('corrections', () => {
+  it('takes back darts and then the change of player', () => {
+    let m = play(start(501), '20 20 20')
+    m = undo(m)
+    expect(table(m).current.player).toBe(0)
+    m = undo(m)
+    expect(table(m).players[0]?.score).toBe(461)
+    expect(undo(start(501)).visits).toEqual([[]])
+  })
+  it('changes an old dart and every score after it', () => {
+    const m = play(start(501), '20 20 20', '1 1 1', '20 20 20')
+    const t = table(correct(m, 0, 1, d('5')))
+    expect(t.players[0]?.score).toBe(396)
+    expect(t.current.index).toBe(3)
+  })
+  it('can undo a finish', () => {
+    const m = play(start(301, ['A']), 'T20 T20 T20', 'T20 1 D20', 'D10')
+    expect(table(m).winner).toBe(0)
+    const fixed = table(correct(m, 2, 0, d('10')))
+    expect([fixed.winner, fixed.players[0]?.score, fixed.current.over]).toEqual([null, 10, false])
+  })
+  it('works out averages', () => {
+    expect(stats(table(play(start(501), '20 20 20')).players[0]!).average).toBe(60)
+  })
+})
+
+describe('taking the darts out of the board', () => {
+  const start = newMatch({ mode: 501, doubleOut: true, players: ['Ana', 'Rui'] }, 1)
+  const t20: Dart = { n: 20, mult: 3 }
+
+  it('passes the turn, and what the camera never saw missed the board', () => {
+    const after = takeDarts(throwDart(start, t20))
+    expect(after.visits).toEqual([[t20, MISS, MISS], []])
+    expect(table(after).current.player).toBe(1)
+  })
+
+  it('passes the turn after a bust without adding darts', () => {
+    const low = { ...newMatch({ mode: 301, doubleOut: true, players: ['Ana', 'Rui'] }, 1), visits: [[t20, t20, t20], [], [t20, t20]] }
+    expect(table(low).current.bust).toBe(true)
+    expect(takeDarts(low).visits).toEqual([[t20, t20, t20], [], [t20, t20], []])
+  })
+
+  it('does nothing when nobody has thrown', () => expect(takeDarts(start)).toBe(start))
+})
